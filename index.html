@@ -19,10 +19,69 @@
 .modal-perks{display:grid;gap:11px;margin:18px 0 22px}.modal-perks div{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#ffffff08;color:#e8e3f2;font-size:13px}
 .modal-perks div:before{content:"✦";color:#b99cff;margin-right:10px}.modal-note{color:var(--muted);font-size:12px;line-height:1.6}
 .detail-btn{border:0;cursor:pointer;font-family:inherit}
+
+/* NOVA settings, themes and motion */
+:root{color-scheme:dark}
+body{transition:background .35s ease,color .35s ease}
+.settings-trigger{border:1px solid var(--line);background:#ffffff09;color:var(--text);border-radius:12px;padding:11px 13px;font:700 13px Manrope,sans-serif;cursor:pointer;transition:.2s}
+.settings-trigger:hover{background:#a98aff20;transform:translateY(-2px)}
+.settings-panel{position:fixed;right:22px;top:95px;z-index:60;width:min(340px,calc(100vw - 32px));padding:22px;border:1px solid #a98aff65;border-radius:20px;background:linear-gradient(145deg,#211a34,#100e19);box-shadow:0 20px 70px #000b;display:none}
+.settings-panel.open{display:block;animation:panelIn .22s ease-out}
+.settings-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.settings-head h2{margin:0;font-size:19px}
+.settings-close{border:0;background:#ffffff12;color:white;border-radius:9px;width:32px;height:32px;font-size:20px;cursor:pointer}
+.setting-row{display:grid;gap:9px;margin:15px 0;color:#e8e3f2;font-size:13px;font-weight:700}
+.setting-row select,.setting-row input[type=range]{width:100%;accent-color:#a98aff}
+.setting-row select{padding:11px;border:1px solid var(--line);border-radius:10px;background:#171425;color:white;font:inherit}
+.setting-help{font-size:11px;color:var(--muted);font-weight:500;line-height:1.5}
+.sound-line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sound-line output{color:#d4c6ff;font-variant-numeric:tabular-nums}
+body[data-theme="light"]{--bg:#f4f1fb;--panel:#fff;--panel2:#eee9f8;--line:rgba(48,35,76,.14);--text:#211832;--muted:#6d647e;background:radial-gradient(ellipse at 75% 5%,#d9caff,transparent 38%),#f4f1fb;color:var(--text)}
+body[data-theme="light"] .card,body[data-theme="light"] .product{background:#ffffffd9;border-color:var(--line)}
+body[data-theme="light"] .product.featured,body[data-theme="light"] .banner{background:linear-gradient(145deg,#eee5ff,#fff)}
+body[data-theme="light"] .product ul{color:#4d435f}
+body[data-theme="light"] .settings-panel{background:linear-gradient(145deg,#fff,#eee8fa);color:#211832}
+body[data-theme="light"] .settings-head h2,body[data-theme="light"] .setting-row{color:#211832}
+body[data-theme="light"] .settings-close{color:#211832}
+body[data-theme="light"] .setting-row select{background:#fff;color:#211832}
+body[data-theme="christmas"]{--bg:#07130f;--panel:#10231b;--panel2:#173126;--line:rgba(212,255,229,.13);--text:#f2fff6;--muted:#a9c5b4;--purple:#d9b56d;--pink:#f1d59a;--green:#a6f0c4;background:radial-gradient(ellipse at 75% 5%,#174b35aa,transparent 40%),radial-gradient(ellipse at 10% 70%,#7d202044,transparent 38%),#07130f;color:var(--text)}
+body[data-theme="christmas"] .logo,body[data-theme="christmas"] .btn{background:linear-gradient(135deg,#d9b56d,#a92e3b)}
+body[data-theme="christmas"] .eyebrow{border-color:#d9b56d66;background:#d9b56d16;color:#f5dca8}
+body[data-theme="christmas"] .gradient{background:linear-gradient(100deg,#fff 10%,#f2d89d 52%,#e78b91);-webkit-background-clip:text;background-clip:text;color:transparent}
+body[data-theme="christmas"] .card,body[data-theme="christmas"] .product{background:linear-gradient(145deg,#153326ee,#0c1d16ee)}
+body[data-theme="christmas"] .product.featured,body[data-theme="christmas"] .banner{background:linear-gradient(120deg,#183d2c,#27151b)}
+body[data-theme="christmas"] .kicker{color:#e7c77f}
+body[data-theme="christmas"] .settings-panel{background:linear-gradient(145deg,#183d2c,#10231b)}
+.snow-layer{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden;display:none}
+body[data-theme="christmas"] .snow-layer{display:block}
+.snowflake{position:absolute;top:-20px;color:#fff;opacity:.75;text-shadow:0 0 8px #fff;animation:snowFall linear infinite}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .65s ease,transform .65s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+@keyframes panelIn{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes snowFall{to{transform:translate3d(35px,110vh,0) rotate(360deg)}}
+@media(max-width:760px){.settings-trigger{padding:10px}.settings-panel{right:16px;top:82px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+
 </style>
 </head>
 <body>
-<header class="wrap nav"><a class="brand" href="#"><span class="logo">✦</span>NOVA</a><nav class="links"><a href="#about">О сервере</a><a href="#shop">Привилегии</a><a href="#faq">Помощь</a></nav><a class="btn" href="https://discord.com/" target="_blank" rel="noreferrer">Войти в Discord ↗</a></header>
+<div class="snow-layer" id="snow-layer" aria-hidden="true"></div>
+<aside class="settings-panel" id="settings-panel" aria-label="Настройки сайта">
+ <div class="settings-head"><h2>Настройки сайта</h2><button class="settings-close" id="settings-close" type="button" aria-label="Закрыть">×</button></div>
+ <label class="setting-row">Тема оформления
+  <select id="theme-select">
+   <option value="dark">🌌 Космическая</option>
+   <option value="light">☀️ Светлая</option>
+   <option value="christmas">🎄 Новогодняя</option>
+  </select>
+ </label>
+ <div class="setting-row">
+  <div class="sound-line"><span>Звук клавиш</span><output id="volume-value">35%</output></div>
+  <input id="sound-volume" type="range" min="0" max="100" value="35">
+  <div class="setting-help">Тихий звук при нажатии клавиш и кнопок. Браузер включает звук после первого взаимодействия со страницей.</div>
+ </div>
+</aside>
+<header class="wrap nav"><a class="brand" href="#"><span class="logo">✦</span>NOVA</a><nav class="links"><a href="#about">О сервере</a><a href="#shop">Привилегии</a><a href="#faq">Помощь</a></nav><button class="settings-trigger" id="settings-open" type="button" aria-expanded="false">⚙ Настройки</button><a class="btn" href="https://discord.com/" target="_blank" rel="noreferrer">Войти в Discord ↗</a></header>
 <main>
 <section class="hero wrap"><div class="eyebrow"><i class="dot"></i> DISCORD COMMUNITY</div><h1>Твоя новая<br><span class="gradient">точка притяжения.</span></h1><p class="lead">Добро пожаловать на Nova — место для общения, новых знакомств и ярких моментов. Залетай в наше сообщество и стань частью истории.</p><div class="actions"><a class="btn" href="https://discord.com/" target="_blank" rel="noreferrer">✦ Присоединиться</a><a class="btn ghost" href="#shop">Посмотреть привилегии ↓</a></div><div class="hero-note"><span><b class="check">✓</b> Дружное комьюнити</span><span><b class="check">✓</b> Активное общение</span><span><b class="check">✓</b> События и активности</span></div></section>
 <section id="about" class="wrap"><div class="section-top"><div><div class="kicker">Почему Nova</div><h2>Больше, чем просто сервер</h2></div><p class="sub">Создаём пространство, куда хочется возвращаться — общаться, отдыхать и находить своих.</p></div><div class="grid"><article class="card"><div class="icon">☄</div><h3>Живое общение</h3><p>Текстовые и голосовые каналы для разговоров, знакомств и совместного отдыха.</p><span class="tag">COMMUNITY</span></article><article class="card"><div class="icon">♢</div><h3>Особые возможности</h3><p>Дополнительные роли и привилегии для тех, кто хочет выделиться в сообществе.</p><span class="tag">PERKS</span></article><article class="card"><div class="icon">✧</div><h3>События и движ</h3><p>Активности и интересные события, которые делают каждый день на сервере ярче.</p><span class="tag">EVENTS</span></article></div></section>
@@ -43,7 +102,7 @@ const novaPlans={
  "Возможность создавать временные голосовые комнаты",
  "Увеличенная награда за ежедневный бонус",
  "Доступ к эксклюзивным серверным командам",
- "Возможность закрепить своё сообщение в специальном канале"
+ "Возможность закрепить своё сообщение"
  ]},
  premium:{name:"🥈 PREMIUM",monthly:"99 ₽ / месяц",forever:"299 ₽ навсегда",color:"#398BFF",perks:[
  "Все возможности BOOST",
@@ -80,4 +139,61 @@ function closePlanModal(){modal.classList.remove("open");modal.setAttribute("ari
 document.querySelector(".modal-close").addEventListener("click",closePlanModal);
 modal.addEventListener("click",event=>{if(event.target===modal)closePlanModal()});
 document.addEventListener("keydown",event=>{if(event.key==="Escape")closePlanModal()});
+
+/* Настройки сохраняются в браузере */
+const settingsPanel=document.getElementById("settings-panel");
+const settingsOpen=document.getElementById("settings-open");
+const settingsClose=document.getElementById("settings-close");
+const themeSelect=document.getElementById("theme-select");
+const volumeSlider=document.getElementById("sound-volume");
+const volumeValue=document.getElementById("volume-value");
+const savedTheme=localStorage.getItem("nova-theme")||"dark";
+const savedVolume=localStorage.getItem("nova-volume");
+themeSelect.value=savedTheme;
+document.body.dataset.theme=savedTheme;
+if(savedVolume!==null)volumeSlider.value=savedVolume;
+volumeValue.textContent=volumeSlider.value+"%";
+function setSettings(open){settingsPanel.classList.toggle("open",open);settingsOpen.setAttribute("aria-expanded",String(open))}
+settingsOpen.addEventListener("click",()=>setSettings(!settingsPanel.classList.contains("open")));
+settingsClose.addEventListener("click",()=>setSettings(false));
+document.addEventListener("click",event=>{if(settingsPanel.classList.contains("open")&&!settingsPanel.contains(event.target)&&!settingsOpen.contains(event.target))setSettings(false)});
+themeSelect.addEventListener("change",()=>{document.body.dataset.theme=themeSelect.value;localStorage.setItem("nova-theme",themeSelect.value);});
+volumeSlider.addEventListener("input",()=>{volumeValue.textContent=volumeSlider.value+"%";localStorage.setItem("nova-volume",volumeSlider.value)});
+
+/* Короткий синтезированный звук — без внешних аудиофайлов */
+let audioContext;
+function playKeySound(){
+ const volume=Number(volumeSlider.value)/100;
+ if(!volume)return;
+ try{
+  audioContext=audioContext||new(window.AudioContext||window.webkitAudioContext)();
+  if(audioContext.state==="suspended")audioContext.resume();
+  const oscillator=audioContext.createOscillator(),gain=audioContext.createGain();
+  oscillator.type="sine";oscillator.frequency.setValueAtTime(640,audioContext.currentTime);
+  oscillator.frequency.exponentialRampToValueAtTime(420,audioContext.currentTime+.035);
+  gain.gain.setValueAtTime(.0001,audioContext.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.035*volume,audioContext.currentTime+.004);
+  gain.gain.exponentialRampToValueAtTime(.0001,audioContext.currentTime+.045);
+  oscillator.connect(gain);gain.connect(audioContext.destination);oscillator.start();oscillator.stop(audioContext.currentTime+.05);
+ }catch(error){/* звук необязателен */}
+}
+document.addEventListener("keydown",event=>{if(!event.repeat&&!event.ctrlKey&&!event.metaKey&&!event.altKey)playKeySound()});
+document.addEventListener("click",event=>{if(event.target.closest("button,.btn"))playKeySound()});
+
+/* Плавное появление блоков при прокрутке */
+const revealTargets=document.querySelectorAll("main section,.product,.card,.banner");
+revealTargets.forEach(element=>element.classList.add("reveal"));
+if("IntersectionObserver" in window){
+ const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("visible");observer.unobserve(entry.target)}}),{threshold:.12});
+ revealTargets.forEach(element=>observer.observe(element));
+}else revealTargets.forEach(element=>element.classList.add("visible"));
+
+/* Снег для новогодней темы */
+const snowLayer=document.getElementById("snow-layer");
+for(let i=0;i<34;i++){
+ const flake=document.createElement("span");flake.className="snowflake";flake.textContent=i%4===0?"✦":"❄";
+ flake.style.left=(Math.random()*100)+"%";flake.style.fontSize=(8+Math.random()*12)+"px";
+ flake.style.animationDuration=(9+Math.random()*13)+"s";flake.style.animationDelay=(-Math.random()*18)+"s";
+ snowLayer.appendChild(flake);
+}
 </script></body></html>
