@@ -65,7 +65,7 @@ openssl rand -hex 32
 
 В `index.html` найди:
 ```js
-const NOVA_AUTH_BASE = "https://nova-auth.YOUR-SUBDOMAIN.workers.dev";
+const NOVA_AUTH_BASE = "https://nova-discord-auth.<твой-subdomain>.workers.dev";
 ```
 Замени на точный адрес своего Worker, например:
 ```js
@@ -84,3 +84,25 @@ const NOVA_AUTH_BASE = "https://nova-discord-auth.<твой-subdomain>.workers.d
 ## Ограничения текущей версии
 
 Авторизация получает только Discord ID, имя и аватар (scope `identify`). Она **не проверяет членство на сервере NOVA и не читает роли**. Для этого понадобится отдельно включить проверку участника сервера через защищённый bot token на стороне Worker. Токен бота нельзя помещать в браузерный код.
+
+
+## Если кнопка входа не работает
+
+В текущем `index.html` адрес Worker намеренно оставлен как шаблон:
+`https://nova-discord-auth.YOUR-SUBDOMAIN.workers.dev`.
+Пока вместо `YOUR-SUBDOMAIN` не указан реальный Cloudflare subdomain, кнопка входа остаётся отключённой. После замены адреса закоммить обновлённый `index.html` в GitHub.
+
+Проверь, что все адреса совпадают символ в символ:
+
+- Discord Developer Portal → OAuth2 → Redirects:
+  `https://nova-discord-auth.<твой-subdomain>.workers.dev/auth/callback`
+- Worker variable `REDIRECT_URI`: тот же полный callback URL.
+- Worker variable `SITE_URL`: `https://kurayami-creator-down.github.io/astrion/`
+- Worker variable `SITE_ORIGIN`: `https://kurayami-creator-down.github.io`
+- В `index.html` переменная `NOVA_AUTH_BASE`: только базовый URL Worker, без `/auth/login` и без завершающего пути.
+
+В Cloudflare у Worker должны быть заданы `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `SESSION_SECRET`, `SITE_URL`, `SITE_ORIGIN` и `REDIRECT_URI`. Client Secret и SESSION_SECRET добавляй как Secret. После изменения настроек выполни Deploy/Redeploy.
+
+Для быстрой диагностики открой в браузере базовый адрес Worker. Ответ `NOVA OAuth worker is running.` означает, что Worker доступен. Затем открой `<адрес-worker>/auth/login`: браузер должен перейти на страницу авторизации Discord. Если Worker показывает список отсутствующих переменных, сначала добавь их в Cloudflare.
+
+Важно: вход на сайт сейчас подтверждает только личность Discord-пользователя. Он не подтверждает, что пользователь состоит на сервере NOVA, и не выдаёт роли.
