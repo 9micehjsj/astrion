@@ -63,17 +63,6 @@ body[data-theme="christmas"] .snow-layer{display:block}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
 
 
-/* Discord OAuth login */
-.auth-widget{display:flex;align-items:center;gap:10px}
-.auth-login{white-space:nowrap}
-.auth-user{display:flex;align-items:center;gap:9px;padding:6px 10px;border:1px solid var(--line);border-radius:13px;background:#ffffff09;font-size:12px;font-weight:800}
-.auth-avatar{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#a98aff33}
-.auth-logout{border:0;background:#ffffff12;color:var(--text);border-radius:9px;padding:8px 10px;font:700 11px Manrope,sans-serif;cursor:pointer}
-.auth-status{font-size:11px;color:var(--muted);margin-top:5px}
-.auth-login[aria-disabled="true"]{opacity:.55;pointer-events:none}
-@media(max-width:760px){.auth-widget{display:none}}
-
-
 /* NOVA polish update — global text lock + interactive atmosphere */
 html,body,body *{
   -webkit-user-select:none!important;
@@ -164,11 +153,6 @@ body[data-theme="light"] .card:hover,body[data-theme="light"] .product:hover{
 @keyframes sunPulse{0%,100%{transform:scale(.8);opacity:.25}50%{transform:scale(1.25);opacity:.8}}
 @keyframes burstFly{to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.15)}}
 @media(max-width:760px){
-  .auth-widget{display:flex;gap:5px}
-  .auth-login{font-size:10px;padding:9px 10px}
-  .auth-user{gap:5px;padding:4px 6px;font-size:10px}
-  .auth-avatar{width:24px;height:24px}
-  .auth-logout{padding:6px 7px;font-size:10px}
   .nav{gap:8px;height:auto;min-height:72px;flex-wrap:wrap;padding:12px 0}
   .brand{font-size:16px;gap:7px}
   .logo{width:32px;height:32px}
@@ -197,14 +181,7 @@ body[data-theme="light"] .card:hover,body[data-theme="light"] .product:hover{
   <div class="setting-help">Тихий звук при нажатии клавиш и кнопок. Браузер включает звук после первого взаимодействия со страницей.</div>
  </div>
 </aside>
-<header class="wrap nav"><a class="brand" href="#"><span class="logo">✦</span>NOVA</a><nav class="links"><a href="#about">О сервере</a><a href="#shop">Привилегии</a><a href="#faq">Помощь</a></nav><button class="settings-trigger" id="settings-open" type="button" aria-expanded="false">⚙ Настройки</button><div class="auth-widget" id="auth-widget">
- <a class="btn auth-login" id="discord-login" href="#" aria-disabled="true">Войти через Discord ↗</a>
- <div class="auth-user" id="discord-user" hidden>
-  <img class="auth-avatar" id="discord-avatar" alt="">
-  <span id="discord-username">Discord</span>
-  <button class="auth-logout" id="discord-logout" type="button">Выйти</button>
- </div>
-</div></header>
+<header class="wrap nav"><a class="brand" href="#"><span class="logo">✦</span>NOVA</a><nav class="links"><a href="#about">О сервере</a><a href="#shop">Привилегии</a><a href="#faq">Помощь</a></nav><button class="settings-trigger" id="settings-open" type="button" aria-expanded="false">⚙ Настройки</button></header>
 <main>
 <section class="hero wrap"><div class="eyebrow"><i class="dot"></i> DISCORD COMMUNITY</div><h1>Твоя новая<br><span class="gradient">точка притяжения.</span></h1><p class="lead">Добро пожаловать на Nova — место для общения, новых знакомств и ярких моментов. Залетай в наше сообщество и стань частью истории.</p><div class="actions"><a class="btn" href="https://discord.gg/5DfgB49wF3" target="_blank" rel="noreferrer">✦ Присоединиться</a><a class="btn ghost" href="#shop">Посмотреть привилегии ↓</a></div><div class="hero-note"><span><b class="check">✓</b> Дружное комьюнити</span><span><b class="check">✓</b> Активное общение</span><span><b class="check">✓</b> События и активности</span></div></section>
 <section id="about" class="wrap"><div class="section-top"><div><div class="kicker">Почему Nova</div><h2>Больше, чем просто сервер</h2></div><p class="sub">Создаём пространство, куда хочется возвращаться — общаться, отдыхать и находить своих.</p></div><div class="grid"><article class="card"><div class="icon">☄</div><h3>Живое общение</h3><p>Текстовые и голосовые каналы для разговоров, знакомств и совместного отдыха.</p><span class="tag">COMMUNITY</span></article><article class="card"><div class="icon">♢</div><h3>Особые возможности</h3><p>Дополнительные роли и привилегии для тех, кто хочет выделиться в сообществе.</p><span class="tag">PERKS</span></article><article class="card"><div class="icon">✧</div><h3>События и движ</h3><p>Активности и интересные события, которые делают каждый день на сервере ярче.</p><span class="tag">EVENTS</span></article></div></section>
@@ -376,68 +353,5 @@ for(let i=0;i<7;i++){
  sun.style.animationDelay=(-Math.random()*16)+"s";
  sunLayer.appendChild(sun);
 }
-
-/* NOVA Discord OAuth2 client.
-   После деплоя Worker замени URL ниже на свой адрес workers.dev. */
-const NOVA_AUTH_BASE = "https://nova-discord-auth.YOUR-SUBDOMAIN.workers.dev";
-const novaLoginButton = document.getElementById("discord-login");
-const novaUserBox = document.getElementById("discord-user");
-const novaAvatar = document.getElementById("discord-avatar");
-const novaUsername = document.getElementById("discord-username");
-const novaLogout = document.getElementById("discord-logout");
-const novaAuthTokenKey = "nova_discord_session";
-
-function novaAuthConfigured(){
- return !NOVA_AUTH_BASE.includes("YOUR-SUBDOMAIN");
-}
-function novaSetLoggedIn(user){
- novaLoginButton.hidden = true;
- novaUserBox.hidden = false;
- novaUsername.textContent = user.global_name || user.username || "Discord user";
- if(user.avatar_url){novaAvatar.src=user.avatar_url;novaAvatar.hidden=false}
- else{novaAvatar.removeAttribute("src");novaAvatar.hidden=true}
-}
-function novaSetLoggedOut(){
- novaLoginButton.hidden = false;
- novaUserBox.hidden = true;
-}
-async function novaLoadDiscordSession(){
- const hash = new URLSearchParams(location.hash.slice(1));
- const incomingToken = hash.get("discord_session");
- if(incomingToken){
-  sessionStorage.setItem(novaAuthTokenKey,incomingToken);
-  history.replaceState(null,"",location.pathname+location.search);
- }
- const token=sessionStorage.getItem(novaAuthTokenKey);
- if(!token){novaSetLoggedOut();return}
- try{
-  const response=await fetch(NOVA_AUTH_BASE+"/api/me",{
-   headers:{Authorization:"Bearer "+token},
-   mode:"cors",
-   cache:"no-store"
-  });
-  if(!response.ok)throw new Error("Session expired");
-  const data=await response.json();
-  novaSetLoggedIn(data.user);
- }catch(error){
-  sessionStorage.removeItem(novaAuthTokenKey);
-  novaSetLoggedOut();
- }
-}
-if(novaAuthConfigured()){
- novaLoginButton.href=NOVA_AUTH_BASE+"/auth/login";
- novaLoginButton.removeAttribute("aria-disabled");
- novaLoginButton.title="Авторизация через Discord";
-}else{
- novaLoginButton.href="#";
- novaLoginButton.setAttribute("aria-disabled","true");
- novaLoginButton.title="Сначала настройте адрес OAuth Worker — инструкция в auth/README.md";
- novaLoginButton.textContent="Настроить вход Discord";
-}
-novaLogout.addEventListener("click",()=>{
- sessionStorage.removeItem(novaAuthTokenKey);
- novaSetLoggedOut();
-});
-novaLoadDiscordSession();
 
 </script></body></html>
