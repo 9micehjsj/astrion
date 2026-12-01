@@ -73,10 +73,115 @@ body[data-theme="christmas"] .snow-layer{display:block}
 .auth-login[aria-disabled="true"]{opacity:.55;pointer-events:none}
 @media(max-width:760px){.auth-widget{display:none}}
 
+
+/* NOVA polish update — global text lock + interactive atmosphere */
+html,body,body *{
+  -webkit-user-select:none!important;
+  -moz-user-select:none!important;
+  -ms-user-select:none!important;
+  user-select:none!important;
+  -webkit-touch-callout:none;
+}
+input,textarea,[contenteditable="true"]{
+  -webkit-user-select:text!important;
+  user-select:text!important;
+}
+body{overflow-x:hidden}
+button,a,.product,.card,.banner,.logo,.pill,.icon,.eyebrow{
+  -webkit-tap-highlight-color:transparent;
+}
+button,.btn,a,.product,.card,.icon,.logo,.pill,.faq .card,.banner,.modal,.modal-perks div{
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease,border-color .28s ease,background-color .28s ease,filter .28s ease;
+}
+.card:hover,.product:hover{
+  transform:translateY(-7px);
+  border-color:#a98aff70;
+  box-shadow:0 18px 48px #0003,0 0 28px #a98aff12;
+}
+.icon:hover,.logo:hover{transform:rotate(-8deg) scale(1.08)}
+.product .btn:active,.btn:active,button:active{transform:scale(.965)}
+section{animation:sectionGlowIn .8s both}
+.hero .eyebrow{animation:floatSoft 4s ease-in-out infinite}
+.hero h1{animation:heroEnter .9s cubic-bezier(.2,.8,.2,1) both}
+.hero .lead{animation:heroEnter .9s .12s both}
+.hero .actions{animation:heroEnter .9s .22s both}
+.modal-backdrop.open .modal{animation:modalPop .32s cubic-bezier(.2,.85,.25,1) both}
+.snow-layer{pointer-events:none}
+.snowflake{
+  pointer-events:auto;cursor:pointer;touch-action:manipulation;
+  display:block;padding:8px;margin:-8px;
+  animation-name:snowFall,snowSway;
+  animation-timing-function:linear,ease-in-out;
+  animation-iteration-count:infinite,infinite;
+}
+.snowflake:hover{filter:brightness(1.7) drop-shadow(0 0 9px white)}
+.snowflake.popping{animation:snowPop .28s ease-out forwards!important;pointer-events:none}
+#star-layer,#sun-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:2;display:none}
+body[data-theme="dark"] #star-layer{display:block}
+body[data-theme="light"] #sun-layer{display:block}
+.star-particle,.sun-particle{
+  position:absolute;display:block;pointer-events:auto;cursor:pointer;touch-action:manipulation;
+}
+.star-particle{
+  color:#d9ceff;text-shadow:0 0 8px #a98aff,0 0 18px #9b78ff;
+  animation:starDrift var(--duration,18s) ease-in-out infinite alternate,starTwinkle 3s ease-in-out infinite;
+  padding:10px;margin:-10px;
+}
+.star-particle:before{content:"✦";font-size:var(--size,12px)}
+.star-particle.popping{animation:starPop .32s ease-out forwards!important;pointer-events:none}
+.sun-particle{
+  width:13px;height:13px;border-radius:50%;
+  background:radial-gradient(circle,#fff8c9 0 24%,#ffdf78 35%,#ffc65b 65%,#ffb34700 72%);
+  box-shadow:0 0 15px 5px #ffd36b55,0 0 35px 12px #ffd36b20;
+  animation:sunFloat var(--duration,22s) ease-in-out infinite alternate;
+  opacity:.75;
+}
+.sun-particle:after{
+  content:"";position:absolute;inset:-5px;border:1px solid #ffc96a55;border-radius:50%;
+  animation:sunPulse 4s ease-in-out infinite;
+}
+.burst-particle{
+  position:fixed;z-index:100;pointer-events:none;width:5px;height:5px;border-radius:50%;
+  background:var(--burst-color,#fff);box-shadow:0 0 9px var(--burst-color,#fff);
+  left:var(--x);top:var(--y);
+  animation:burstFly .62s cubic-bezier(.12,.7,.25,1) forwards;
+}
+body[data-theme="christmas"] .snow-layer{z-index:3}
+body[data-theme="christmas"] .snowflake{color:#fff;text-shadow:0 0 10px #dff}
+body[data-theme="light"] .card:hover,body[data-theme="light"] .product:hover{
+  box-shadow:0 18px 42px #69518b20,0 0 24px #a98aff12;
+}
+@keyframes heroEnter{from{opacity:0;transform:translateY(25px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes sectionGlowIn{from{filter:blur(2px)}to{filter:blur(0)}}
+@keyframes floatSoft{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes modalPop{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes snowSway{0%,100%{margin-left:0}50%{margin-left:24px}}
+@keyframes snowPop{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(2.5) rotate(90deg)}}
+@keyframes starDrift{from{transform:translate3d(-12px,-8px,0)}to{transform:translate3d(20px,24px,0)}}
+@keyframes starTwinkle{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes starPop{0%{opacity:1;transform:scale(1) rotate(0)}100%{opacity:0;transform:scale(2.8) rotate(130deg)}}
+@keyframes sunFloat{from{transform:translate3d(-12px,-8px,0)}to{transform:translate3d(18px,22px,0)}}
+@keyframes sunPulse{0%,100%{transform:scale(.8);opacity:.25}50%{transform:scale(1.25);opacity:.8}}
+@keyframes burstFly{to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.15)}}
+@media(max-width:760px){
+  .auth-widget{display:flex;gap:5px}
+  .auth-login{font-size:10px;padding:9px 10px}
+  .auth-user{gap:5px;padding:4px 6px;font-size:10px}
+  .auth-avatar{width:24px;height:24px}
+  .auth-logout{padding:6px 7px;font-size:10px}
+  .nav{gap:8px;height:auto;min-height:72px;flex-wrap:wrap;padding:12px 0}
+  .brand{font-size:16px;gap:7px}
+  .logo{width:32px;height:32px}
+  .settings-trigger{font-size:11px;padding:9px}
+}
+@media(prefers-reduced-motion:reduce){
+  .star-particle,.sun-particle,.snowflake,.hero .eyebrow{animation:none!important}
+}
+
 </style>
 </head>
 <body>
-<div class="snow-layer" id="snow-layer" aria-hidden="true"></div>
+<div class="snow-layer" id="snow-layer" aria-hidden="true"></div><div id="star-layer" aria-hidden="true"></div><div id="sun-layer" aria-hidden="true"></div>
 <aside class="settings-panel" id="settings-panel" aria-label="Настройки сайта">
  <div class="settings-head"><h2>Настройки сайта</h2><button class="settings-close" id="settings-close" type="button" aria-label="Закрыть">×</button></div>
  <label class="setting-row">Тема оформления
@@ -213,6 +318,63 @@ for(let i=0;i<34;i++){
  flake.style.left=(Math.random()*100)+"%";flake.style.fontSize=(8+Math.random()*12)+"px";
  flake.style.animationDuration=(9+Math.random()*13)+"s";flake.style.animationDelay=(-Math.random()*18)+"s";
  snowLayer.appendChild(flake);
+}
+
+
+/* Clickable snowflakes, cosmic stars and light-theme suns */
+const starLayer=document.getElementById("star-layer");
+const sunLayer=document.getElementById("sun-layer");
+function burstAt(x,y,color,count=12){
+ for(let i=0;i<count;i++){
+  const p=document.createElement("i");
+  p.className="burst-particle";
+  const angle=(Math.PI*2*i/count)+(Math.random()-.5)*.35;
+  const distance=24+Math.random()*48;
+  p.style.setProperty("--x",x+"px");p.style.setProperty("--y",y+"px");
+  p.style.setProperty("--dx",Math.cos(angle)*distance+"px");
+  p.style.setProperty("--dy",Math.sin(angle)*distance+"px");
+  p.style.setProperty("--burst-color",color);
+  document.body.appendChild(p);
+  p.addEventListener("animationend",()=>p.remove(),{once:true});
+ }
+}
+function popDecorativeParticle(element,event,color){
+ if(element.classList.contains("popping"))return;
+ const rect=element.getBoundingClientRect();
+ const x=event?.clientX ?? rect.left+rect.width/2;
+ const y=event?.clientY ?? rect.top+rect.height/2;
+ burstAt(x,y,color,14);
+ element.classList.add("popping");
+ setTimeout(()=>element.remove(),330);
+}
+document.querySelectorAll(".snowflake").forEach(flake=>{
+ flake.addEventListener("click",event=>{
+  event.stopPropagation();
+  popDecorativeParticle(flake,event,"#dff8ff");
+ });
+});
+for(let i=0;i<58;i++){
+ const star=document.createElement("span");
+ star.className="star-particle";
+ star.style.left=(Math.random()*100)+"%";
+ star.style.top=(Math.random()*100)+"%";
+ star.style.setProperty("--size",(7+Math.random()*13)+"px");
+ star.style.setProperty("--duration",(12+Math.random()*22)+"s");
+ star.style.animationDelay=(-Math.random()*18)+"s";
+ star.addEventListener("click",event=>{
+  event.stopPropagation();
+  popDecorativeParticle(star,event,"#c9b5ff");
+ });
+ starLayer.appendChild(star);
+}
+for(let i=0;i<7;i++){
+ const sun=document.createElement("span");
+ sun.className="sun-particle";
+ sun.style.left=(8+Math.random()*84)+"%";
+ sun.style.top=(8+Math.random()*82)+"%";
+ sun.style.setProperty("--duration",(16+Math.random()*20)+"s");
+ sun.style.animationDelay=(-Math.random()*16)+"s";
+ sunLayer.appendChild(sun);
 }
 
 /* NOVA Discord OAuth2 client.
