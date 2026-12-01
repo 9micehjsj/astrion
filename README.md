@@ -1,20 +1,12 @@
-# ASTRION
+# Nova
 
-Стартовая версия космической социальной платформы на Node.js, Express, Socket.IO и PostgreSQL.
+Официальная промо-страница Discord-сообщества Nova.
 
-## Запуск локально
-1. Установи Node.js 20+.
-2. Скопируй .env.example в .env.
-3. Создай PostgreSQL базу и укажи DATABASE_URL; задай длинный случайный JWT_SECRET.
-4. Выполни npm install и npm start.
-5. Открой http://localhost:3000.
+## Публикация через GitHub Pages
+1. Открой Settings → Pages.
+2. В разделе Build and deployment выбери Deploy from a branch.
+3. Выбери ветку main и папку /(root), затем Save.
 
-## Render
-Build command: npm install
-Start command: npm start
-Environment: DATABASE_URL, JWT_SECRET, NODE_ENV=production.
-
-Не загружай .env в GitHub.
-
-## Текущий статус
-Реализованы базовый интерфейс, API регистрации/входа с bcrypt и JWT, схема PostgreSQL и защищённое Socket.IO-подключение. Создание планет/орбит, приглашения, загрузка истории, членство и полноценная отправка сообщений из интерфейса — следующие этапы разработки. Не считай демонстрационный интерфейс завершённым продуктом.
+## Перед запуском
+- Замени временные ссылки https://discord.com/ на постоянное приглашение Nova.
+- Укажи реальные цены, состав и названия привилегий.
