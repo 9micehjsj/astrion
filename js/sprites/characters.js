@@ -3,9 +3,8 @@
 
   window.BW = window.BW || {};
   const { createSurface, px, drawEllipsePx, applyOutline, mirrorCanvas } = window.BW.Pix;
-  const OUTLINE = "#0d0712";
+  const OUTLINE = "#0b0612";
 
-  // Все персонажи игры (мир + бой + портреты + Стенды)
   const SPECS = {
     jotaro: {
       skin: "#f3cb9e", skinShade: "#d49a6e", hair: "#20192b", hairLight: "#3b3152",
@@ -14,7 +13,7 @@
       goldDark: "#a67016", boots: "#36201a", bootsLight: "#593429", eye: "#3e78d9",
       eyeWhite: "#fff8eb", pants: "#2b244d", pantsLight: "#463b7a",
       hatType: "jotaro", coatLong: true, hasChain: true, broad: true, defaultStand: "star_platinum",
-      bgA: "#1c1338", bgB: "#4e338a", aura: "#8866ff",
+      bgA: "#1c1338", bgB: "#4e338a",
     },
     joseph: {
       skin: "#edc296", skinShade: "#cc9463", hair: "#9e7c58", hairLight: "#c7a47b",
@@ -23,7 +22,7 @@
       goldDark: "#9c6614", boots: "#54331f", bootsLight: "#784c30", eye: "#347858",
       eyeWhite: "#fff5e3", pants: "#6e5135", pantsLight: "#8f6b47",
       hatType: "fedora", beard: true, scarf: "#f2e2c2", broad: true, defaultStand: "hermit_purple",
-      bgA: "#2b1630", bgB: "#7a3875", aura: "#d466ff",
+      bgA: "#2b1630", bgB: "#7a3875",
     },
     avdol: {
       skin: "#9c6240", skinShade: "#6e4028", hair: "#2b1c17", hairLight: "#452d25",
@@ -32,8 +31,7 @@
       goldDark: "#a66d14", boots: "#542a1b", bootsLight: "#7d4129", eye: "#331a12",
       eyeWhite: "#fff4e0", pants: "#61201d", pantsLight: "#8a322d",
       hatType: "turban", coatLong: true, earrings: true, flameHand: true, broad: true,
-      defaultStand: "magicians_red",
-      bgA: "#33110c", bgB: "#a63814", aura: "#ff7e29",
+      defaultStand: "magicians_red", bgA: "#33110c", bgB: "#a63814",
     },
     kakyoin: {
       skin: "#f7d4ae", skinShade: "#d9a477", hair: "#d63e38", hairLight: "#f27261",
@@ -42,8 +40,7 @@
       goldDark: "#9e6914", boots: "#4a2e20", bootsLight: "#704832", eye: "#6b3d85",
       eyeWhite: "#fff5e3", pants: "#284f39", pantsLight: "#3b7353",
       hatType: "kakyoin", coatLong: true, cherryEarrings: true, broad: false,
-      defaultStand: "hierophant_green",
-      bgA: "#0e2920", bgB: "#257853", aura: "#42f595",
+      defaultStand: "hierophant_green", bgA: "#0e2920", bgB: "#257853",
     },
     polnareff: {
       skin: "#f5cfa8", skinShade: "#d19b72", hair: "#d8dfed", hairLight: "#ffffff",
@@ -52,8 +49,7 @@
       goldDark: "#9c6d14", boots: "#4a434a", bootsLight: "#706670", eye: "#2f6bb8",
       eyeWhite: "#fff8eb", pants: "#e6dbb8", pantsLight: "#faf2d7",
       hatType: "polnareff", earrings: true, sleeveless: true, broad: true,
-      defaultStand: "silver_chariot",
-      bgA: "#1c2238", bgB: "#4b6096", aura: "#c8dcff",
+      defaultStand: "silver_chariot", bgA: "#1c2238", bgB: "#4b6096",
     },
     iggy: {
       skin: "#2c2428", skinShade: "#1c1518", hair: "#f5efe6", hairLight: "#ffffff",
@@ -62,7 +58,7 @@
       goldDark: "#9c6d14", boots: "#e8dfd2", bootsLight: "#ffffff", eye: "#211512",
       eyeWhite: "#fff9f0", pants: "#f2ece4", pantsLight: "#ffffff",
       hatType: "iggy", isDog: true, broad: false, defaultStand: "the_fool",
-      bgA: "#362514", bgB: "#8f632b", aura: "#ffd47a",
+      bgA: "#362514", bgB: "#8f632b",
     },
     dio: {
       skin: "#f2c89b", skinShade: "#c99262", hair: "#f0c948", hairLight: "#fff099",
@@ -71,8 +67,7 @@
       goldDark: "#9e6f0c", boots: "#e6ad20", bootsLight: "#ffd65c", eye: "#e63535",
       eyeWhite: "#ffe9c2", pants: "#e6a81c", pantsLight: "#ffce42",
       hatType: "dio", sleeveless: true, heartPads: true, broad: true,
-      defaultStand: "the_world",
-      bgA: "#1d0c24", bgB: "#7a5314", aura: "#ffd438",
+      defaultStand: "the_world", bgA: "#1d0c24", bgB: "#7a5314",
     },
     speedwagon: {
       skin: "#f0c59c", skinShade: "#cc9669", hair: "#d49a3f", hairLight: "#f0c46c",
@@ -81,8 +76,7 @@
       goldDark: "#a16d16", boots: "#331e16", bootsLight: "#543426", eye: "#211612",
       eyeWhite: "#fff5e3", pants: "#4d3020", pantsLight: "#6b442d",
       hatType: "tophat", scar: true, cravat: "#e6b873", broad: false,
-      defaultStand: "hermit_purple",
-      bgA: "#2b1912", bgB: "#6e4026", aura: "#f0b654",
+      defaultStand: "hermit_purple", bgA: "#2b1912", bgB: "#6e4026",
     },
     holly: {
       skin: "#fae0c5", skinShade: "#dfb18d", hair: "#f2cf78", hairLight: "#fff0b3",
@@ -91,7 +85,7 @@
       goldDark: "#a16d16", boots: "#8c5448", bootsLight: "#b57465", eye: "#4ca67a",
       eyeWhite: "#ffffff", pants: "#d4a88c", pantsLight: "#ebc6ae",
       hatType: "holly", broad: false, defaultStand: "star_platinum",
-      bgA: "#3b1c29", bgB: "#8f4263", aura: "#ffb8d1",
+      bgA: "#3b1c29", bgB: "#8f4263",
     },
     tower_boss: {
       skin: "#3b2c36", skinShade: "#21171f", hair: "#5c2b26", hairLight: "#8c3d30",
@@ -100,11 +94,49 @@
       goldDark: "#944c10", boots: "#1c1317", bootsLight: "#3b2730", eye: "#ff3324",
       eyeWhite: "#ffe6a6", pants: "#241920", pantsLight: "#3b2934",
       hatType: "beetle", isBeetle: true, broad: false, defaultStand: "tower_of_gray",
-      bgA: "#1c0e1c", bgB: "#6e1c26", aura: "#ff5a36",
+      bgA: "#1c0e1c", bgB: "#6e1c26",
+    },
+    dark_moon: {
+      skin: "#e8b891", skinShade: "#b8825e", hair: "#2b3847", hairLight: "#4c627d",
+      outfitMain: "#1f3e66", outfitMid: "#2e5f9c", outfitLight: "#5594d9",
+      accent: "#b5f2ff", accentDark: "#4689b8", gold: "#f5c74c", goldBright: "#ffe89e",
+      goldDark: "#9c6d14", boots: "#1c2838", bootsLight: "#354a66", eye: "#69e8ff",
+      eyeWhite: "#e8fbff", pants: "#1b2e4a", pantsLight: "#2e4b73",
+      hatType: "captain", broad: true, defaultStand: "dark_blue_moon",
+      bgA: "#0c1f36", bgB: "#1e679c",
+    },
+    strength_ape: {
+      skin: "#59483e", skinShade: "#362b24", hair: "#29201c", hairLight: "#4a3b34",
+      outfitMain: "#2b3242", outfitMid: "#454f69", outfitLight: "#7584a6",
+      accent: "#e3593a", accentDark: "#962e1b", gold: "#f5c74c", goldBright: "#ffe89e",
+      goldDark: "#9c6d14", boots: "#211917", bootsLight: "#3d302c", eye: "#ff5a36",
+      eyeWhite: "#ffe8cc", pants: "#242836", pantsLight: "#3f465c",
+      hatType: "captain", broad: true, defaultStand: "strength_ship",
+      bgA: "#1c1f29", bgB: "#4e5c78",
+    },
+    ebony_devil: {
+      skin: "#d1b3a3", skinShade: "#947467", hair: "#241929", hairLight: "#4b3554",
+      outfitMain: "#361e40", outfitMid: "#5c2f6b", outfitLight: "#8a489c",
+      accent: "#ff4763", accentDark: "#a61e39", gold: "#d4c3b8", goldBright: "#ffffff",
+      goldDark: "#70625a", boots: "#24131c", bootsLight: "#472536", eye: "#ff3352",
+      eyeWhite: "#ffdbe0", pants: "#2b1633", pantsLight: "#4a2857",
+      hatType: "kakyoin", broad: false, defaultStand: "ebony_devil",
+      bgA: "#240e2e", bgB: "#781d4e",
+    },
+    yellow_temp: {
+      skin: "#f0c69c", skinShade: "#c49468", hair: "#b8442e", hairLight: "#e06d4a",
+      outfitMain: "#a37b17", outfitMid: "#e0b024", outfitLight: "#ffe15e",
+      accent: "#ff7e29", accentDark: "#a64410", gold: "#ffec7d", goldBright: "#ffffff",
+      goldDark: "#a68514", boots: "#543a18", bootsLight: "#7d5724", eye: "#f2a618",
+      eyeWhite: "#fff8db", pants: "#6b5012", pantsLight: "#9c751a",
+      hatType: "dio", broad: true, defaultStand: "yellow_temperance",
+      bgA: "#36260a", bgB: "#a67c14",
     },
   };
 
-  // ================= МИРОВЫЕ СПРАЙТЫ 24x32 (лобби, личная комната, тюрьма) =================
+  let cachedStands = null;
+
+  // ================= МИРОВЫЕ СПРАЙТЫ 24x32 =================
   function drawWorldHeadwear(ctx, s, dir, cx, topY) {
     if (s.hatType === "jotaro") {
       px(ctx, cx - 5, topY - 2, 10, 5, s.outfitMain);
@@ -125,6 +157,10 @@
       px(ctx, cx - 3, topY - 2, 5, 2, "#8f633e");
       px(ctx, cx - 4, topY + 2, 8, 1, s.accent);
       px(ctx, cx - 7, topY + 3, 14, 2, "#593b24");
+    } else if (s.hatType === "captain") {
+      px(ctx, cx - 6, topY - 2, 12, 5, "#f0f4ff");
+      px(ctx, cx - 6, topY + 2, 12, 2, "#1c2838");
+      if (dir === "down") px(ctx, cx - 1, topY, 2, 2, s.goldBright);
     } else if (s.hatType === "turban") {
       px(ctx, cx - 6, topY - 1, 12, 6, s.gold);
       px(ctx, cx - 5, topY - 2, 10, 2, s.goldBright);
@@ -246,10 +282,6 @@
       px(ctx, cx - halfBody - 2, torsoTop + 6 + leftLegDy, 2, 2, s.skin);
       px(ctx, cx + halfBody, torsoTop + 1 + rightLegDy, 2, 6, armCol);
       px(ctx, cx + halfBody, torsoTop + 6 + rightLegDy, 2, 2, s.skin);
-      if (s.flameHand) {
-        px(ctx, cx + halfBody, torsoTop + 4 + rightLegDy, 2, 2, "#ff922e");
-        px(ctx, cx + halfBody + 1, torsoTop + 3 + rightLegDy, 1, 2, "#fff09c");
-      }
     } else if (dir === "up") {
       px(ctx, cx - 3, torsoTop + 1, 6, 1, s.outfitLight);
       px(ctx, cx - halfBody - 2, torsoTop + 1 + leftLegDy, 2, 6, s.sleeveless ? s.skinShade : s.outfitMid);
@@ -271,14 +303,6 @@
       px(ctx, cx + 1, headTop + 5, 2, 2, s.eye);
       px(ctx, cx + 1, headTop + 5, 1, 1, s.eyeWhite);
       if (s.beard) px(ctx, cx - 4, headTop + 7, 8, 3, "#e3d6c1");
-      if (s.earrings) {
-        px(ctx, cx - 5, headTop + 7, 1, 2, s.goldBright);
-        px(ctx, cx + 4, headTop + 7, 1, 2, s.goldBright);
-      }
-      if (s.cherryEarrings) {
-        px(ctx, cx - 5, headTop + 7, 1, 1, "#ff4040");
-        px(ctx, cx + 4, headTop + 7, 1, 1, "#ff4040");
-      }
     } else {
       px(ctx, cx - 3, headTop + 3, 7, 7, s.skin);
       px(ctx, cx - 3, headTop + 3, 3, 6, s.hair);
@@ -291,180 +315,193 @@
     return applyOutline(canvas, OUTLINE);
   }
 
-  // ================= HFTF ПОЛНОРОСТОВЫЕ БОЕВЫЕ СПРАЙТЫ 48x64 =================
-  // Pose: 0 = idle, 1 = stride, 2 = attack / lunge
+  // ================= HFTF КРУПНЫЕ ПОЛНОРОСТОВЫЕ БОЕВЫЕ СПРАЙТЫ 64x96 =================
+  // pose: 0=стойка, 1=шаг, 2=удар рукой, 3=тяжёлый/удар ногой
   function renderBattleFighter(specKey, pose) {
     const s = SPECS[specKey];
-    const { canvas, ctx } = createSurface(48, 64);
+    const { canvas, ctx } = createSurface(64, 96);
 
     if (s.isDog) {
-      const lean = pose === 2 ? 4 : 0;
-      const stride = pose === 1 ? 3 : 0;
-      px(ctx, 11 + lean, 38, 22, 13, "#21191d");
-      px(ctx, 16 + lean, 40, 12, 11, "#f7f1e6");
-      px(ctx, 12 + stride, 49, 6, 12, "#f7f1e6");
-      px(ctx, 25 - stride + lean, 49, 6, 12, "#f7f1e6");
-      px(ctx, 23 + lean, 28, 14, 13, "#21191d");
-      px(ctx, 30 + lean, 33, 7, 7, "#f7f1e6");
-      px(ctx, 24 + lean, 21, 5, 9, "#21191d");
-      px(ctx, 31 + lean, 22, 5, 8, "#21191d");
-      px(ctx, 26 + lean, 24, 2, 4, "#f09ea8");
-      px(ctx, 30 + lean, 32, 4, 3, "#fff");
-      px(ctx, 32 + lean, 32, 2, 2, "#111");
-      px(ctx, 35 + lean, 35, 3, 2, "#111");
-      if (pose === 2) px(ctx, 35, 38, 10, 6, "#e6b868");
+      const lx = pose === 2 ? 6 : pose === 3 ? 4 : 0;
+      const stride = pose === 1 ? 5 : 0;
+      px(ctx, 14 + lx, 56, 30, 20, "#21191d");
+      px(ctx, 21 + lx, 60, 16, 16, "#f7f1e6");
+      px(ctx, 15 + stride, 72, 8, 19, "#f7f1e6");
+      px(ctx, 35 - stride + lx, 72, 8, 19, "#f7f1e6");
+      px(ctx, 13 + stride, 87, 11, 5, "#dcd1c3");
+      px(ctx, 35 - stride + lx, 87, 11, 5, "#dcd1c3");
+      px(ctx, 30 + lx, 39, 20, 20, "#21191d");
+      px(ctx, 40 + lx, 46, 10, 11, "#f7f1e6");
+      px(ctx, 32 + lx, 28, 7, 13, "#21191d");
+      px(ctx, 43 + lx, 29, 7, 12, "#21191d");
+      px(ctx, 34 + lx, 32, 3, 6, "#f09ea8");
+      px(ctx, 41 + lx, 44, 6, 4, "#ffffff");
+      px(ctx, 44 + lx, 44, 3, 3, "#111");
+      px(ctx, 48 + lx, 49, 4, 3, "#111");
+      if (pose >= 2) {
+        px(ctx, 46, 56, 14, 9, "#ebc06e");
+        px(ctx, 50, 58, 9, 5, "#fff0b3");
+      }
       return applyOutline(canvas, OUTLINE);
     }
 
     if (s.isBeetle) {
-      const dive = pose === 2 ? 5 : 0;
-      px(ctx, 6, 16, 18, 10, "rgba(210,235,255,0.55)");
-      px(ctx, 12, 11, 14, 9, "rgba(255,210,180,0.45)");
-      drawEllipsePx(ctx, 24 + dive, 32, 12, 15, s.outfitMain);
-      drawEllipsePx(ctx, 26 + dive, 29, 8, 9, s.outfitLight);
-      px(ctx, 28 + dive, 24, 5, 4, s.eye);
-      px(ctx, 32 + dive, 14, 4, 12, s.accent);
-      px(ctx, 35 + dive, 20, 6, 4, s.goldBright);
-      px(ctx, 14 + dive, 44, 5, 10, s.outfitMain);
-      px(ctx, 27 + dive, 45, 5, 10, s.accentDark);
+      const dive = pose >= 2 ? 7 : 0;
+      px(ctx, 6, 22, 26, 15, "rgba(210,235,255,0.58)");
+      px(ctx, 14, 14, 20, 13, "rgba(255,190,150,0.48)");
+      drawEllipsePx(ctx, 32 + dive, 48, 16, 22, s.outfitMain);
+      drawEllipsePx(ctx, 35 + dive, 43, 10, 13, s.outfitLight);
+      px(ctx, 38 + dive, 36, 7, 6, s.eye);
+      px(ctx, 44 + dive, 20, 6, 18, s.accent);
+      px(ctx, 48 + dive, 29, 10, 6, s.goldBright);
+      px(ctx, 18 + dive, 68, 7, 15, s.outfitMain);
+      px(ctx, 37 + dive, 69, 7, 15, s.accentDark);
       return applyOutline(canvas, OUTLINE);
     }
 
-    const lean = pose === 2 ? 3 : 0;
-    const stride = pose === 1 ? 4 : 0;
-    const headY = pose === 2 ? 8 : 7;
+    const lean = pose === 2 ? 4 : pose === 3 ? 6 : 0;
+    const stride = pose === 1 ? 6 : 0;
+    const headY = pose === 2 ? 12 : pose === 3 ? 11 : 10;
 
-    // Ноги (героическая широкая HFTF стойка)
-    px(ctx, 12 - stride, 39, 9, 17, s.pants);
-    px(ctx, 14 - stride, 39, 4, 16, s.pantsLight);
-    px(ctx, 10 - stride, 55, 12, 6, s.boots);
-    px(ctx, 11 - stride, 55, 6, 2, s.bootsLight);
+    // Задняя нога
+    px(ctx, 16 - stride, 58, 12, 25, s.pants);
+    px(ctx, 18 - stride, 58, 5, 24, s.pantsLight);
+    px(ctx, 13 - stride, 82, 16, 9, s.boots);
+    px(ctx, 14 - stride, 82, 8, 3, s.bootsLight);
 
-    px(ctx, 26 + stride, 39, 9, 17, s.pants);
-    px(ctx, 29 + stride, 39, 4, 16, s.pantsLight);
-    px(ctx, 26 + stride, 55, 13, 6, s.boots);
-    px(ctx, 28 + stride, 55, 6, 2, s.bootsLight);
+    // Передняя нога (в pose === 3 высокий мощный кик!)
+    if (pose === 3) {
+      px(ctx, 31, 56, 22, 10, s.pantsLight);
+      px(ctx, 49, 54, 11, 11, s.boots);
+      px(ctx, 51, 55, 7, 4, s.bootsLight);
+    } else {
+      px(ctx, 35 + stride, 58, 12, 25, s.pants);
+      px(ctx, 38 + stride, 58, 6, 24, s.pantsLight);
+      px(ctx, 35 + stride, 82, 18, 9, s.boots);
+      px(ctx, 38 + stride, 82, 9, 3, s.bootsLight);
+    }
 
     if (s.heartPads) {
-      px(ctx, 15 - stride, 45, 5, 5, s.accent);
-      px(ctx, 29 + stride, 45, 5, 5, s.accent);
+      px(ctx, 19 - stride, 67, 6, 6, s.accent);
+      if (pose !== 3) px(ctx, 38 + stride, 67, 6, 6, s.accent);
     }
 
     // Длинный развевающийся плащ (Джотаро / Абдул / Какёин)
     if (s.coatLong) {
-      px(ctx, 8 - (pose === 2 ? 3 : 0), 33, 12, 22, s.outfitMain);
-      px(ctx, 9 - (pose === 2 ? 3 : 0), 34, 4, 18, s.outfitMid);
+      px(ctx, 9 - (pose >= 2 ? 4 : 0), 48, 18, 36, s.outfitMain);
+      px(ctx, 11 - (pose >= 2 ? 4 : 0), 50, 6, 30, s.outfitMid);
+      px(ctx, 10 - (pose >= 2 ? 4 : 0), 76, 15, 3, s.outfitLight);
     }
 
-    // Торс
-    px(ctx, 15 + lean, 20, 17, 21, s.outfitMain);
-    px(ctx, 17 + lean, 20, 5, 20, s.outfitMid);
-    px(ctx, 16 + lean, 20, 15, 4, s.outfitLight);
-    px(ctx, 23 + lean, 21, 7, 15, s.accentDark);
-    px(ctx, 25 + lean, 21, 4, 14, s.accent);
-    px(ctx, 15 + lean, 37, 18, 4, s.boots);
-    px(ctx, 22 + lean, 37, 6, 4, s.gold);
-    px(ctx, 23 + lean, 38, 3, 2, s.goldBright);
+    // Торс с чётким аниме-силуэтом
+    px(ctx, 20 + lean, 30, 24, 30, s.outfitMain);
+    px(ctx, 22 + lean, 30, 8, 28, s.outfitMid);
+    px(ctx, 21 + lean, 30, 22, 6, s.outfitLight);
+    px(ctx, 31 + lean, 32, 10, 21, s.accentDark);
+    px(ctx, 33 + lean, 32, 6, 19, s.accent);
+    px(ctx, 20 + lean, 54, 24, 6, s.boots);
+    px(ctx, 30 + lean, 54, 8, 6, s.gold);
+    px(ctx, 32 + lean, 55, 4, 3, s.goldBright);
     if (s.hasChain) {
-      px(ctx, 19 + lean, 22, 3, 3, s.gold);
-      px(ctx, 21 + lean, 24, 3, 3, s.goldBright);
-      px(ctx, 23 + lean, 26, 2, 2, s.goldDark);
+      px(ctx, 25 + lean, 33, 5, 4, s.gold);
+      px(ctx, 28 + lean, 37, 5, 4, s.goldBright);
+      px(ctx, 31 + lean, 41, 4, 3, s.goldDark);
     }
     if (s.scarf) {
-      px(ctx, 16 + lean, 19, 15, 4, s.scarf);
-      px(ctx, 10, 22, 8, 5, s.scarf);
+      px(ctx, 21 + lean, 28, 22, 6, s.scarf);
+      px(ctx, 10, 32, 13, 8, s.scarf);
     }
 
     // Задняя рука
     const armCol = s.sleeveless ? s.skin : s.outfitMid;
-    px(ctx, 11 + lean, 22, 6, 14, s.sleeveless ? s.skinShade : s.outfitMain);
-    px(ctx, 11 + lean, 34, 6, 5, s.skin);
+    px(ctx, 14 + lean, 32, 8, 20, s.sleeveless ? s.skinShade : s.outfitMain);
+    px(ctx, 14 + lean, 50, 8, 7, s.skin);
 
-    // Передняя рука (удар вперёд в pose === 2)
+    // Передняя рука (мощный выпад кулаком вперёд в pose === 2!)
     if (pose === 2) {
-      px(ctx, 29 + lean, 24, 14, 7, armCol);
-      px(ctx, 39 + lean, 22, 7, 10, s.skin);
-      px(ctx, 41 + lean, 24, 4, 6, s.goldBright);
+      px(ctx, 38 + lean, 34, 19, 10, armCol);
+      px(ctx, 51 + lean, 31, 10, 14, s.skin);
+      px(ctx, 54 + lean, 33, 6, 9, s.goldBright);
       if (s.flameHand) {
-        drawEllipsePx(ctx, 43, 26, 5, 5, "#ff7722");
-        drawEllipsePx(ctx, 43, 26, 3, 3, "#fff09c");
+        drawEllipsePx(ctx, 56, 38, 7, 7, "#ff7722");
+        drawEllipsePx(ctx, 56, 38, 4, 4, "#fff2a8");
       }
     } else {
-      px(ctx, 28 + lean, 23, 7, 15, armCol);
-      px(ctx, 29 + lean, 35, 6, 6, s.skin);
+      px(ctx, 39 + lean, 34, 9, 21, armCol);
+      px(ctx, 40 + lean, 52, 8, 8, s.skin);
       if (s.flameHand) {
-        px(ctx, 32, 32, 4, 4, "#ff8822");
-        px(ctx, 33, 31, 2, 2, "#fff09c");
+        px(ctx, 43 + lean, 48, 6, 6, "#ff8822");
+        px(ctx, 45 + lean, 46, 3, 3, "#fff09c");
       }
     }
 
-    // Голова и суровая аниме-тень HFTF
-    px(ctx, 19 + lean, headY + 4, 11, 11, s.skin);
-    px(ctx, 19 + lean, headY + 4, 4, 10, s.skinShade);
-    px(ctx, 19 + lean, headY + 13, 11, 3, s.skinShade);
-    px(ctx, 25 + lean, headY + 8, 4, 3, s.eyeWhite);
-    px(ctx, 27 + lean, headY + 8, 2, 3, s.eye);
-    px(ctx, 24 + lean, headY + 7, 6, 1, s.hair);
+    // Голова и резкая тень HFTF
+    px(ctx, 25 + lean, headY + 6, 15, 16, s.skin);
+    px(ctx, 25 + lean, headY + 6, 6, 14, s.skinShade);
+    px(ctx, 26 + lean, headY + 18, 14, 4, s.skinShade);
+    px(ctx, 33 + lean, headY + 11, 6, 4, s.eyeWhite);
+    px(ctx, 36 + lean, headY + 11, 3, 4, s.eye);
+    px(ctx, 32 + lean, headY + 9, 8, 2, s.hair);
     if (s.beard) {
-      px(ctx, 22 + lean, headY + 11, 8, 5, "#e6dac6");
-      px(ctx, 24 + lean, headY + 13, 5, 3, "#b8a082");
+      px(ctx, 29 + lean, headY + 16, 12, 7, "#e6dac6");
+      px(ctx, 32 + lean, headY + 19, 7, 4, "#b8a082");
     }
-    if (s.earrings) px(ctx, 19 + lean, headY + 11, 2, 3, s.goldBright);
-    if (s.cherryEarrings) px(ctx, 19 + lean, headY + 12, 2, 2, "#ff3838");
+    if (s.earrings) px(ctx, 25 + lean, headY + 16, 3, 4, s.goldBright);
+    if (s.cherryEarrings) px(ctx, 25 + lean, headY + 17, 3, 3, "#ff3838");
 
     // Головной убор / причёска
     if (s.hatType === "jotaro") {
-      px(ctx, 17 + lean, headY - 2, 13, 8, s.outfitMain);
-      px(ctx, 19 + lean, headY - 2, 8, 2, s.outfitLight);
-      px(ctx, 26 + lean, headY + 5, 9, 3, "#120c24");
-      px(ctx, 24 + lean, headY + 1, 4, 3, s.goldBright);
-      px(ctx, 17 + lean, headY + 6, 4, 5, s.hair);
+      px(ctx, 22 + lean, headY - 3, 19, 11, s.outfitMain);
+      px(ctx, 25 + lean, headY - 3, 11, 3, s.outfitLight);
+      px(ctx, 34 + lean, headY + 7, 13, 4, "#120c24");
+      px(ctx, 32 + lean, headY + 1, 6, 4, s.goldBright);
+      px(ctx, 22 + lean, headY + 8, 6, 7, s.hair);
     } else if (s.hatType === "polnareff") {
-      px(ctx, 18 + lean, headY - 6, 12, 12, s.hair);
-      px(ctx, 20 + lean, headY - 6, 9, 5, s.hairLight);
-      px(ctx, 18 + lean, headY + 5, 11, 2, "#b5bfd4");
+      px(ctx, 24 + lean, headY - 10, 17, 18, s.hair);
+      px(ctx, 27 + lean, headY - 10, 12, 7, s.hairLight);
+      px(ctx, 24 + lean, headY + 6, 16, 3, "#b5bfd4");
     } else if (s.hatType === "dio") {
-      px(ctx, 16 + lean, headY - 3, 16, 8, s.hair);
-      px(ctx, 19 + lean, headY - 4, 12, 3, s.hairLight);
-      px(ctx, 18 + lean, headY + 4, 13, 3, s.accent);
-      px(ctx, 25 + lean, headY + 4, 4, 3, "#62f26d");
+      px(ctx, 21 + lean, headY - 5, 22, 11, s.hair);
+      px(ctx, 25 + lean, headY - 6, 16, 4, s.hairLight);
+      px(ctx, 23 + lean, headY + 5, 19, 4, s.accent);
+      px(ctx, 33 + lean, headY + 5, 5, 4, "#62f26d");
     } else if (s.hatType === "turban") {
-      px(ctx, 16 + lean, headY - 2, 15, 8, s.gold);
-      px(ctx, 18 + lean, headY - 3, 11, 3, s.goldBright);
-      px(ctx, 17 + lean, headY + 3, 13, 3, s.accent);
-      px(ctx, 24 + lean, headY + 1, 3, 3, s.outfitMid);
+      px(ctx, 21 + lean, headY - 3, 21, 11, s.gold);
+      px(ctx, 24 + lean, headY - 5, 15, 4, s.goldBright);
+      px(ctx, 22 + lean, headY + 4, 19, 4, s.accent);
+      px(ctx, 32 + lean, headY + 1, 5, 5, s.outfitMid);
     } else if (s.hatType === "fedora") {
-      px(ctx, 18 + lean, headY - 3, 11, 7, "#6b482c");
-      px(ctx, 18 + lean, headY + 2, 11, 2, s.accent);
-      px(ctx, 14 + lean, headY + 4, 21, 3, "#543722");
+      px(ctx, 24 + lean, headY - 4, 16, 10, "#6b482c");
+      px(ctx, 24 + lean, headY + 3, 16, 3, s.accent);
+      px(ctx, 18 + lean, headY + 5, 29, 4, "#543722");
+    } else if (s.hatType === "captain") {
+      px(ctx, 21 + lean, headY - 4, 21, 9, "#f0f4ff");
+      px(ctx, 22 + lean, headY + 4, 22, 4, "#1c2838");
+      px(ctx, 32 + lean, headY - 1, 4, 4, s.goldBright);
     } else if (s.hatType === "kakyoin") {
-      px(ctx, 17 + lean, headY, 13, 7, s.hair);
-      px(ctx, 19 + lean, headY - 1, 10, 3, s.hairLight);
-      px(ctx, 27 + lean, headY + 6, 4, 4, s.hair);
-      px(ctx, 17 + lean, headY + 6, 4, 7, s.hair);
+      px(ctx, 22 + lean, headY, 19, 10, s.hair);
+      px(ctx, 25 + lean, headY - 2, 14, 4, s.hairLight);
+      px(ctx, 36 + lean, headY + 9, 6, 6, s.hair);
+      px(ctx, 22 + lean, headY + 8, 6, 11, s.hair);
     } else {
-      px(ctx, 17 + lean, headY - 2, 13, 8, s.hair);
-      px(ctx, 19 + lean, headY - 2, 8, 2, s.hairLight);
+      px(ctx, 22 + lean, headY - 3, 19, 11, s.hair);
+      px(ctx, 25 + lean, headY - 3, 12, 3, s.hairLight);
     }
 
     return applyOutline(canvas, OUTLINE);
   }
 
-  // ================= HFTF ДРАМАТИЧНЫЕ ПОРТРЕТЫ 48x48 (в духе скринов 2 и 4) =================
+  // ================= HFTF ДРАМАТИЧНЫЕ ПОРТРЕТЫ 48x48 =================
   function renderDramaticPortrait(specKey) {
     const s = SPECS[specKey];
     const { canvas, ctx } = createSurface(48, 48);
-
-    // Диагональный драматичный фон
     px(ctx, 0, 0, 48, 48, s.bgA);
     ctx.fillStyle = s.bgB;
     ctx.beginPath();
     ctx.moveTo(0, 0); ctx.lineTo(36, 0); ctx.lineTo(14, 48); ctx.lineTo(0, 48);
     ctx.closePath(); ctx.fill();
-    // Спидлайны
     px(ctx, 2, 4, 26, 2, "rgba(255,255,255,0.14)");
     px(ctx, 6, 12, 32, 1, "rgba(255,255,255,0.18)");
-    px(ctx, 0, 36, 40, 2, "rgba(255,255,255,0.12)");
 
     if (s.isDog) {
       px(ctx, 10, 14, 28, 28, "#21191d");
@@ -481,10 +518,7 @@
       drawEllipsePx(ctx, 24, 24, 12, 11, s.outfitLight);
       px(ctx, 14, 22, 8, 5, "#ff3624");
       px(ctx, 26, 22, 8, 5, "#ff3624");
-      px(ctx, 16, 23, 3, 2, "#fff0a8");
-      px(ctx, 28, 23, 3, 2, "#fff0a8");
     } else {
-      // Плечи / воротник
       px(ctx, 4, 34, 40, 14, s.outfitMain);
       px(ctx, 4, 34, 10, 14, s.outfitLight);
       px(ctx, 16, 34, 16, 14, s.accentDark);
@@ -492,186 +526,180 @@
       if (s.hasChain) {
         px(ctx, 11, 35, 5, 4, s.goldBright);
         px(ctx, 15, 38, 5, 4, s.gold);
-        px(ctx, 19, 41, 4, 4, s.goldDark);
       }
       if (s.scarf) px(ctx, 11, 33, 26, 6, s.scarf);
-
-      // Лицо с контрастной тенью HFTF (как на скринах 2 и 4)
       px(ctx, 12, 13, 24, 22, s.skin);
-      px(ctx, 12, 13, 10, 22, "#1c0e21"); // резкая комиксная полутень
+      px(ctx, 12, 13, 10, 22, "#1c0e21");
       px(ctx, 14, 28, 22, 7, s.skinShade);
-      // Блестящие решительные глаза
       px(ctx, 15, 20, 8, 5, "#1a0e1f");
       px(ctx, 17, 21, 5, 3, s.eyeWhite);
       px(ctx, 19, 21, 3, 3, s.eye);
       px(ctx, 26, 20, 9, 5, s.eyeWhite);
       px(ctx, 28, 20, 5, 5, s.eye);
       px(ctx, 29, 21, 2, 2, "#ffffff");
-      // Резкие брови
       px(ctx, 14, 18, 10, 2, "#140b18");
       px(ctx, 26, 18, 10, 2, "#140b18");
-      // Нос и рот
       px(ctx, 24, 25, 3, 3, s.skinShade);
       px(ctx, 20, 30, 10, 2, "#1c0d14");
-      if (s.beard) {
-        px(ctx, 13, 28, 22, 9, "#e6dac6");
-        px(ctx, 17, 32, 14, 5, "#bba384");
-      }
-      if (s.earrings) px(ctx, 36, 25, 3, 5, s.goldBright);
-      if (s.cherryEarrings) px(ctx, 36, 26, 3, 3, "#ff3838");
-
-      // Головные уборы и волосы
+      if (s.beard) px(ctx, 13, 28, 22, 9, "#e6dac6");
       if (s.hatType === "jotaro") {
         px(ctx, 8, 4, 30, 12, s.outfitMain);
-        px(ctx, 11, 4, 18, 4, s.outfitLight);
         px(ctx, 7, 13, 33, 4, "#120c21");
         px(ctx, 20, 6, 7, 6, s.goldBright);
-        px(ctx, 29, 7, 6, 5, s.gold);
       } else if (s.hatType === "polnareff") {
         px(ctx, 10, 0, 28, 15, s.hair);
         px(ctx, 14, 0, 20, 6, s.hairLight);
-        px(ctx, 10, 13, 28, 3, "#a8b6cc");
       } else if (s.hatType === "dio") {
         px(ctx, 6, 2, 36, 13, s.hair);
-        px(ctx, 12, 1, 24, 5, s.hairLight);
         px(ctx, 10, 12, 28, 4, s.accent);
         px(ctx, 22, 12, 6, 5, "#69ff70");
-        // Резкий светящийся взгляд Shadow DIO
         px(ctx, 17, 21, 5, 3, "#ffcf54");
       } else if (s.hatType === "turban") {
         px(ctx, 8, 3, 32, 12, s.gold);
-        px(ctx, 12, 2, 22, 4, s.goldBright);
         px(ctx, 9, 10, 30, 4, s.accent);
-        px(ctx, 21, 5, 6, 6, s.outfitMid);
       } else if (s.hatType === "fedora") {
         px(ctx, 12, 2, 24, 10, "#6b482c");
-        px(ctx, 12, 9, 24, 3, s.accent);
         px(ctx, 4, 11, 40, 4, "#4a301e");
+      } else if (s.hatType === "captain") {
+        px(ctx, 9, 3, 30, 10, "#f0f4ff");
+        px(ctx, 6, 11, 36, 4, "#1c2838");
       } else if (s.hatType === "kakyoin") {
         px(ctx, 9, 3, 30, 12, s.hair);
-        px(ctx, 13, 2, 20, 5, s.hairLight);
         px(ctx, 29, 13, 7, 13, s.hair);
         px(ctx, 10, 13, 6, 14, s.hair);
-      } else if (s.hatType === "tophat") {
-        px(ctx, 12, 0, 24, 11, "#2b1c16");
-        px(ctx, 12, 8, 24, 3, s.accent);
-        px(ctx, 5, 11, 38, 4, "#211510");
       } else {
         px(ctx, 9, 4, 30, 12, s.hair);
-        px(ctx, 13, 3, 20, 5, s.hairLight);
       }
     }
-
-    // Золотая рамка
     ctx.strokeStyle = "#f5c74c";
     ctx.lineWidth = 2;
     ctx.strokeRect(1, 1, 46, 46);
     return canvas;
   }
 
-  // ================= ПОЛНОРОСТОВЫЕ СПРАЙТЫ СТЕНДОВ 48x64 =================
+  // ================= КРУПНЫЕ СТЕНДЫ 64x96 =================
   function renderStandSprite(standId) {
-    const { canvas, ctx } = createSurface(48, 64);
+    const { canvas, ctx } = createSurface(64, 96);
 
     if (standId === "star_platinum") {
-      // Star Platinum (зелёно-бирюзовый тон с золотыми наплечниками, как на скрине 3)
-      px(ctx, 12, 6, 22, 11, "#212e45");
-      px(ctx, 15, 4, 16, 6, "#3b5270");
-      px(ctx, 17, 11, 14, 11, "#7cc4a3");
-      px(ctx, 14, 16, 20, 3, "#f5c74c");
-      px(ctx, 23, 14, 6, 3, "#fff09c");
-      px(ctx, 11, 21, 26, 22, "#74bfa1");
-      px(ctx, 15, 22, 10, 18, "#a6e6c9");
-      px(ctx, 9, 20, 9, 8, "#f5c74c");
-      px(ctx, 30, 20, 9, 8, "#f5c74c");
-      px(ctx, 12, 41, 10, 16, "#5a9c85");
-      px(ctx, 26, 41, 10, 16, "#5a9c85");
-      px(ctx, 14, 46, 6, 5, "#d64545");
-      px(ctx, 28, 46, 6, 5, "#d64545");
-      px(ctx, 32, 26, 12, 8, "#74bfa1");
-      px(ctx, 38, 25, 7, 10, "#f5c74c");
-      px(ctx, 17, 15, 6, 3, "#fff");
-      px(ctx, 25, 15, 6, 3, "#fff");
+      px(ctx, 15, 6, 30, 16, "#203047");
+      px(ctx, 19, 3, 22, 8, "#3e587a");
+      px(ctx, 22, 16, 19, 15, "#7cc4a3");
+      px(ctx, 18, 22, 27, 4, "#f5c74c");
+      px(ctx, 14, 30, 36, 33, "#74bfa1");
+      px(ctx, 20, 32, 14, 28, "#a6e6c9");
+      px(ctx, 11, 29, 12, 11, "#f5c74c");
+      px(ctx, 41, 29, 12, 11, "#f5c74c");
+      px(ctx, 16, 61, 13, 26, "#5a9c85");
+      px(ctx, 35, 61, 13, 26, "#5a9c85");
+      px(ctx, 19, 68, 7, 7, "#d64545");
+      px(ctx, 38, 68, 7, 7, "#d64545");
+      px(ctx, 44, 38, 16, 11, "#74bfa1");
+      px(ctx, 51, 36, 10, 14, "#f5c74c");
+      px(ctx, 24, 20, 7, 4, "#ffffff");
+      px(ctx, 33, 20, 7, 4, "#ffffff");
     } else if (standId === "hermit_purple") {
-      // Светящиеся лозы Хамона
-      ctx.strokeStyle = "#c052e0";
-      ctx.lineWidth = 4;
+      ctx.strokeStyle = "#c952eb";
+      ctx.lineWidth = 6;
       ctx.beginPath();
-      ctx.moveTo(10, 56); ctx.bezierCurveTo(6, 36, 42, 34, 34, 10);
-      ctx.moveTo(18, 52); ctx.bezierCurveTo(38, 42, 8, 20, 40, 26);
+      ctx.moveTo(12, 84); ctx.bezierCurveTo(6, 52, 58, 48, 46, 12);
+      ctx.moveTo(22, 78); ctx.bezierCurveTo(54, 62, 10, 28, 54, 36);
       ctx.stroke();
-      for (let i = 0; i < 8; i++) {
-        px(ctx, 12 + (i * 7) % 26, 14 + (i * 9) % 34, 4, 4, "#ffe878");
-      }
+      for (let i = 0; i < 10; i++) px(ctx, 14 + (i * 9) % 36, 18 + (i * 13) % 58, 5, 5, "#ffe878");
     } else if (standId === "magicians_red") {
-      px(ctx, 16, 6, 16, 14, "#d93624");
-      px(ctx, 29, 12, 10, 6, "#f7ca3e");
-      px(ctx, 12, 18, 24, 24, "#bf2b21");
-      px(ctx, 16, 20, 14, 18, "#f05829");
-      drawEllipsePx(ctx, 24, 42, 14, 14, "#ff7722");
-      drawEllipsePx(ctx, 24, 44, 9, 10, "#ffe066");
-      px(ctx, 32, 22, 12, 8, "#ff992e");
-      px(ctx, 25, 10, 4, 3, "#fff3a6");
+      px(ctx, 21, 8, 22, 20, "#d93624");
+      px(ctx, 38, 16, 14, 9, "#f7ca3e");
+      px(ctx, 15, 26, 33, 36, "#bf2b21");
+      px(ctx, 21, 29, 19, 28, "#f05829");
+      drawEllipsePx(ctx, 32, 66, 20, 20, "#ff7722");
+      drawEllipsePx(ctx, 32, 68, 13, 14, "#ffe066");
+      px(ctx, 44, 32, 16, 11, "#ff992e");
+      px(ctx, 34, 14, 6, 4, "#fff3a6");
     } else if (standId === "hierophant_green") {
-      drawEllipsePx(ctx, 24, 15, 9, 9, "#2ebd6d");
-      px(ctx, 17, 13, 14, 3, "#e8fff0");
-      px(ctx, 14, 23, 20, 21, "#279958");
-      px(ctx, 18, 24, 12, 18, "#4bf095");
-      px(ctx, 14, 28, 20, 2, "#e8fff0");
-      px(ctx, 14, 36, 20, 2, "#e8fff0");
-      px(ctx, 31, 27, 12, 6, "#4bf095");
-      px(ctx, 39, 25, 5, 5, "#96ffcb");
+      drawEllipsePx(ctx, 32, 21, 13, 13, "#2ebd6d");
+      px(ctx, 22, 19, 20, 4, "#e8fff0");
+      px(ctx, 18, 33, 28, 33, "#279958");
+      px(ctx, 24, 35, 16, 28, "#4bf095");
+      px(ctx, 18, 42, 28, 3, "#e8fff0");
+      px(ctx, 18, 54, 28, 3, "#e8fff0");
+      px(ctx, 42, 39, 16, 9, "#4bf095");
+      px(ctx, 52, 36, 8, 9, "#96ffcb");
+      px(ctx, 20, 66, 10, 22, "#208049");
+      px(ctx, 34, 66, 10, 22, "#208049");
     } else if (standId === "silver_chariot") {
-      px(ctx, 18, 5, 12, 14, "#dce7f7");
-      px(ctx, 19, 2, 10, 4, "#ffffff");
-      px(ctx, 22, 11, 8, 3, "#365080");
-      px(ctx, 14, 19, 20, 22, "#bccbe0");
-      px(ctx, 17, 21, 14, 16, "#edf4ff");
-      px(ctx, 15, 41, 7, 17, "#9eb0c9");
-      px(ctx, 26, 41, 7, 17, "#9eb0c9");
-      // Блестящая рапира
-      px(ctx, 30, 27, 17, 2, "#ffffff");
-      px(ctx, 30, 25, 3, 6, "#f5c74c");
+      px(ctx, 24, 7, 16, 20, "#dce7f7");
+      px(ctx, 25, 3, 14, 6, "#ffffff");
+      px(ctx, 29, 15, 11, 4, "#365080");
+      px(ctx, 18, 28, 28, 33, "#bccbe0");
+      px(ctx, 23, 30, 18, 26, "#edf4ff");
+      px(ctx, 20, 61, 9, 27, "#9eb0c9");
+      px(ctx, 35, 61, 9, 27, "#9eb0c9");
+      px(ctx, 40, 39, 23, 3, "#ffffff");
+      px(ctx, 40, 35, 4, 11, "#f5c74c");
     } else if (standId === "the_fool") {
-      drawEllipsePx(ctx, 24, 34, 16, 15, "#e0b15e");
-      drawEllipsePx(ctx, 24, 26, 13, 11, "#f7d58b");
-      px(ctx, 10, 12, 10, 12, "#fff2cf");
-      px(ctx, 28, 12, 10, 12, "#fff2cf");
-      px(ctx, 19, 22, 4, 4, "#241914");
-      px(ctx, 28, 22, 4, 4, "#241914");
-      px(ctx, 11, 46, 8, 10, "#9e6b2e");
-      px(ctx, 29, 46, 8, 10, "#9e6b2e");
+      drawEllipsePx(ctx, 32, 54, 21, 22, "#e0b15e");
+      drawEllipsePx(ctx, 32, 38, 17, 15, "#f7d58b");
+      px(ctx, 12, 16, 14, 18, "#fff2cf");
+      px(ctx, 38, 16, 14, 18, "#fff2cf");
+      px(ctx, 25, 32, 6, 6, "#241914");
+      px(ctx, 37, 32, 6, 6, "#241914");
+      px(ctx, 15, 72, 11, 16, "#9e6b2e");
+      px(ctx, 38, 72, 11, 16, "#9e6b2e");
     } else if (standId === "the_world") {
-      // The World (золотой титан с зелёными сердцами и баллонами!)
-      px(ctx, 11, 14, 6, 14, "#cfd9e6");
-      px(ctx, 16, 5, 16, 14, "#f5be2a");
-      px(ctx, 18, 5, 12, 4, "#ffec80");
-      px(ctx, 22, 11, 8, 4, "#e63535");
-      px(ctx, 12, 19, 24, 23, "#e8ad1e");
-      px(ctx, 16, 21, 14, 16, "#ffda54");
-      px(ctx, 17, 36, 14, 5, "#46a84c");
-      px(ctx, 14, 41, 9, 17, "#d49b17");
-      px(ctx, 25, 41, 9, 17, "#d49b17");
-      px(ctx, 16, 46, 5, 5, "#46a84c");
-      px(ctx, 27, 46, 5, 5, "#46a84c");
-      px(ctx, 31, 24, 12, 8, "#ffda54");
-      px(ctx, 39, 23, 6, 10, "#46a84c");
+      px(ctx, 14, 20, 9, 22, "#cfd9e6");
+      px(ctx, 21, 7, 22, 20, "#f5be2a");
+      px(ctx, 24, 7, 16, 6, "#ffec80");
+      px(ctx, 29, 16, 11, 5, "#e63535");
+      px(ctx, 16, 28, 32, 35, "#e8ad1e");
+      px(ctx, 21, 30, 20, 26, "#ffda54");
+      px(ctx, 23, 54, 19, 7, "#46a84c");
+      px(ctx, 18, 61, 12, 27, "#d49b17");
+      px(ctx, 34, 61, 12, 27, "#d49b17");
+      px(ctx, 21, 69, 7, 7, "#46a84c");
+      px(ctx, 36, 69, 7, 7, "#46a84c");
+      px(ctx, 42, 36, 16, 11, "#ffda54");
+      px(ctx, 51, 34, 9, 14, "#46a84c");
+    } else if (standId === "dark_blue_moon") {
+      drawEllipsePx(ctx, 32, 22, 14, 14, "#2472ad");
+      px(ctx, 24, 6, 16, 10, "#5ed4ff");
+      px(ctx, 17, 34, 30, 32, "#1c558a");
+      px(ctx, 23, 36, 18, 26, "#42a8e8");
+      px(ctx, 42, 38, 17, 10, "#6be6ff");
+      px(ctx, 20, 66, 10, 22, "#184673");
+      px(ctx, 34, 66, 10, 22, "#184673");
+    } else if (standId === "strength_ship") {
+      drawEllipsePx(ctx, 32, 48, 22, 26, "#667487");
+      px(ctx, 14, 34, 36, 10, "#91a3ba");
+      px(ctx, 24, 48, 16, 8, "#d95738");
+      px(ctx, 46, 38, 14, 12, "#bcc9d9");
+    } else if (standId === "ebony_devil") {
+      px(ctx, 18, 12, 28, 20, "#61256b");
+      px(ctx, 24, 18, 6, 5, "#ff4763");
+      px(ctx, 35, 18, 6, 5, "#ff4763");
+      px(ctx, 17, 32, 30, 30, "#47194f");
+      px(ctx, 42, 38, 17, 7, "#d9e3f0");
+      px(ctx, 20, 62, 10, 24, "#36113d");
+      px(ctx, 34, 62, 10, 24, "#36113d");
+    } else if (standId === "yellow_temperance") {
+      drawEllipsePx(ctx, 32, 48, 22, 30, "#f2c629");
+      drawEllipsePx(ctx, 32, 36, 15, 16, "#ffea70");
+      px(ctx, 16, 56, 32, 14, "#ff9929");
+      px(ctx, 24, 28, 6, 6, "#543412");
+      px(ctx, 35, 28, 6, 6, "#543412");
     } else {
-      // Tower of Gray
-      drawEllipsePx(ctx, 24, 30, 14, 16, "#362028");
-      px(ctx, 8, 16, 14, 10, "rgba(255,90,54,0.55)");
-      px(ctx, 29, 24, 12, 4, "#ff5a36");
-      px(ctx, 24, 20, 6, 4, "#ffe673");
+      drawEllipsePx(ctx, 32, 46, 18, 22, "#362028");
+      px(ctx, 10, 24, 20, 14, "rgba(255,90,54,0.58)");
+      px(ctx, 39, 36, 16, 7, "#ff5a36");
+      px(ctx, 32, 30, 8, 6, "#ffe673");
     }
 
     return applyOutline(canvas, OUTLINE);
   }
 
-  function renderStandPortrait(standId) {
+  function renderStandPortrait(standId, standRight) {
     const { canvas, ctx } = createSurface(48, 48);
     px(ctx, 0, 0, 48, 48, "#160d24");
-    const spr = renderStandSprite(standId);
-    ctx.drawImage(spr, 0, -2, 48, 60);
+    ctx.drawImage(standRight, -4, -4, 56, 76);
     ctx.strokeStyle = "#b98cff";
     ctx.lineWidth = 2;
     ctx.strokeRect(1, 1, 46, 46);
@@ -679,15 +707,11 @@
   }
 
   function buildAllStands() {
+    if (cachedStands) return cachedStands;
     const ids = [
-      "star_platinum",
-      "hermit_purple",
-      "magicians_red",
-      "hierophant_green",
-      "silver_chariot",
-      "the_fool",
-      "the_world",
-      "tower_of_gray",
+      "star_platinum", "hermit_purple", "magicians_red", "hierophant_green",
+      "silver_chariot", "the_fool", "the_world", "tower_of_gray",
+      "dark_blue_moon", "strength_ship", "ebony_devil", "yellow_temperance",
     ];
     const stands = {};
     for (const id of ids) {
@@ -695,10 +719,11 @@
       stands[id] = {
         right,
         left: mirrorCanvas(right),
-        portrait: renderStandPortrait(id),
+        portrait: renderStandPortrait(id, right),
       };
     }
-    return stands;
+    cachedStands = stands;
+    return cachedStands;
   }
 
   function buildAllCharacters() {
@@ -706,7 +731,7 @@
     const cache = {};
     for (const key of Object.keys(SPECS)) {
       const rightFrames = [0, 1, 2].map((f) => renderWorldFrame(key, "right", f));
-      const battleRight = [0, 1, 2].map((f) => renderBattleFighter(key, f));
+      const battleRight = [0, 1, 2, 3].map((f) => renderBattleFighter(key, f));
       const battlePortrait = renderDramaticPortrait(key);
       const stand = stands[SPECS[key].defaultStand] || stands.star_platinum;
       cache[key] = {
@@ -728,5 +753,6 @@
   window.BW.CharacterSprites = {
     build: buildAllCharacters,
     buildStands: buildAllStands,
+    getStands: buildAllStands,
   };
 })();
