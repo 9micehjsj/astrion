@@ -4,8 +4,6 @@ import { Sound } from "./audio.js";
 import { SpriteEngine } from "./sprites.js";
 import { WorldData } from "./world.js";
 
-const byId = id => document.getElementById(id);
-
 export const UI = {
   activeSkillBranch: "attack",
   activeWardrobeTab: "costumes",
@@ -13,166 +11,171 @@ export const UI = {
   _app: null,
 
   init(app) { this._app = app; },
+
   toast(msg) {
-    const el = byId("toast-msg");
-    if (!el) return;
-    el.textContent = String(msg ?? "");
-    el.classList.add("active");
+    const el = document.getElementById("toast-msg");
+    el.textContent = msg; el.classList.add("active");
     clearTimeout(this.toastTimer);
     this.toastTimer = setTimeout(() => el.classList.remove("active"), 2600);
   },
+
   toggleSubPanel(id) {
     Sound.playSFX("click");
     ["menu-main-panel", "menu-newgame-panel", "menu-controls-panel", "menu-audio-panel"].forEach(p => {
-      const el = byId(p);
-      if (el) el.classList.toggle("hidden", p !== id);
+      document.getElementById(p).classList.toggle("hidden", p !== id);
     });
   },
+
   showNewGamePrompt() { this.toggleSubPanel("menu-newgame-panel"); },
+
   hasModalOpen() {
     return ["skills-overlay", "wardrobe-overlay", "journal-overlay", "pause-overlay"]
-      .some(id => byId(id)?.classList.contains("active"));
+      .some(id => document.getElementById(id).classList.contains("active"));
   },
-  openModal(id) { document.activeElement?.blur?.(); byId(id)?.classList.add("active"); },
-  closeModal(id) { Sound.playSFX("click"); byId(id)?.classList.remove("active"); document.activeElement?.blur?.(); },
+
+  openModal(id) { document.activeElement?.blur?.(); document.getElementById(id).classList.add("active"); },
+  closeModal(id) { Sound.playSFX("click"); document.getElementById(id).classList.remove("active"); document.activeElement?.blur?.(); },
   closeAllModals() {
-    ["skills-overlay", "wardrobe-overlay", "journal-overlay", "pause-overlay"].forEach(id => byId(id)?.classList.remove("active"));
+    ["skills-overlay", "wardrobe-overlay", "journal-overlay", "pause-overlay"].forEach(id => document.getElementById(id).classList.remove("active"));
     document.activeElement?.blur?.();
   },
+
   refreshHUD(mapId) {
-    const s = this._app?.getState();
-    if (!s) return;
+    const s = this._app.getState(); if (!s) return;
     const st = SaveManager.computeStats(s);
-    s.hp = Math.min(Number(s.hp) || 0, st.maxHp);
-    if (byId("hud-name")) byId("hud-name").textContent = s.name;
-    if (byId("hud-lvl")) byId("hud-lvl").textContent = `УР.${s.level} (${s.xp}/${s.xpNext})`;
-    if (byId("hud-hp-txt")) byId("hud-hp-txt").textContent = `HP: ${Math.ceil(s.hp)}/${st.maxHp}`;
-    if (byId("hud-hp-bar")) byId("hud-hp-bar").style.width = `${Math.max(0, Math.min(100, (s.hp / st.maxHp) * 100))}%`;
-    if (byId("hud-sp-txt")) byId("hud-sp-txt").textContent = `Очки: ${s.skillPoints}`;
-    if (byId("hud-loc")) byId("hud-loc").textContent = WorldData.maps[mapId]?.name || "ЛОББИ";
-    if (byId("hud-quest")) byId("hud-quest").textContent = !s.story?.avdolPassed
+    s.hp = Math.min(s.hp, st.maxHp);
+    document.getElementById("hud-name").textContent = s.name;
+    document.getElementById("hud-lvl").textContent = `УР.${s.level} (${s.xp}/${s.xpNext})`;
+    document.getElementById("hud-hp-txt").textContent = `HP: ${Math.ceil(s.hp)}/${st.maxHp}`;
+    document.getElementById("hud-hp-bar").style.width = `${Math.max(0, Math.min(100, (s.hp / st.maxHp) * 100))}%`;
+    document.getElementById("hud-sp-txt").textContent = `Очки: ${s.skillPoints}`;
+    document.getElementById("hud-loc").textContent = WorldData.maps[mapId]?.name || "ЛОББИ";
+    document.getElementById("hud-quest").textContent = !s.story.avdolPassed
       ? "Part 3: Встретьте Джозефа и Абдула в участке Токио"
-      : (!s.story?.kakyoinCleared
-        ? "Part 3: Остановите Какёина во дворе школы"
-        : `Завязка Part 3 пройдена! Осколков Стрелы: ${s.arrowShards || 0}`);
+      : (!s.story.kakyoinCleared ? "Part 3: Остановите Какёина во дворе школы" : `Завязка Part 3 пройдена! Осколков Стрелы: ${s.arrowShards}`);
   },
+
   updateControlsHint(mode) {
-    const h = byId("controls-hint");
-    if (!h) return;
+    const h = document.getElementById("controls-hint");
     if (mode === "combat") { h.textContent = "A/D Ход • W Прыжок • J Удар • K Тяж. • L Блок/Parry • Space Рывок • U Стенд • I/O/P Приёмы • 1 Чай • H Хитбоксы"; h.classList.add("active"); }
     else if (mode === "explore") { h.textContent = "WASD Движение • E Взаимодействие • P Поза • Tab Журнал • Esc Меню"; h.classList.add("active"); }
     else h.classList.remove("active");
   },
+
   selectSkillBranch(branch, btn) {
-    if (!SKILL_TREE_DATA[branch]) return;
     Sound.playSFX("click"); this.activeSkillBranch = branch;
     document.querySelectorAll("#skill-tabs .tab-btn").forEach(b => b.classList.remove("active"));
-    btn?.classList.add("active"); this.renderSkills();
+    btn.classList.add("active"); this.renderSkills();
   },
+
   openSkills() { this.openModal("skills-overlay"); this.renderSkills(); },
+
   renderSkills() {
-    const s = this._app?.getState(), branch = SKILL_TREE_DATA[this.activeSkillBranch];
-    if (!s || !branch || !byId("skills-grid")) return;
-    if (byId("sk-points")) byId("sk-points").textContent = s.skillPoints;
-    const grid = byId("skills-grid"); grid.replaceChildren();
+    const s = this._app.getState(), branch = SKILL_TREE_DATA[this.activeSkillBranch];
+    document.getElementById("sk-points").textContent = s.skillPoints;
+    const grid = document.getElementById("skills-grid"); grid.innerHTML = "";
     branch.skills.forEach(sk => {
       const cur = s.skills[sk.id] || 0, maxed = cur >= sk.max;
       const card = document.createElement("div");
       card.className = "skill-card" + (maxed ? " maxed" : "");
-      const title = document.createElement("strong"); title.className = "c-gold"; title.textContent = sk.name;
-      const level = document.createElement("span"); level.className = "c-orange"; level.textContent = `Ур. ${cur}/${sk.max}`;
-      const row = document.createElement("div"); row.className = "hud-row"; row.append(title, level);
-      const desc = document.createElement("p"); desc.style.cssText = "font-size:12px;margin-top:4px;"; desc.textContent = sk.desc;
-      const bonus = document.createElement("p"); bonus.style.cssText = "font-size:11px;color:var(--green-ok);margin-top:3px;"; bonus.textContent = `Бонус: ${sk.fmt(cur)}`;
-      const button = document.createElement("button"); button.className = "btn btn-sm";
-      button.disabled = maxed || s.skillPoints < sk.cost;
-      button.textContent = maxed ? "МАКСИМУМ" : `УЛУЧШИТЬ (${sk.cost} оч.)`;
-      button.onclick = () => {
-        const current = s.skills[sk.id] || 0;
-        if (current >= sk.max || s.skillPoints < sk.cost) return;
-        s.skillPoints -= sk.cost; s.skills[sk.id] = current + 1;
-        s.hp = SaveManager.computeStats(s).maxHp; SaveManager.save(s);
-        Sound.playSFX("skill"); this.renderSkills(); this._app.refreshHUD();
+      card.innerHTML = `
+        <div>
+          <div class="hud-row"><strong class="c-gold">${sk.name}</strong><span class="c-orange">Ур. ${cur}/${sk.max}</span></div>
+          <p style="font-size:12px;margin-top:4px;">${sk.desc}</p>
+          <p style="font-size:11px;color:var(--green-ok);margin-top:3px;">Бонус: ${sk.fmt(cur)}</p>
+        </div>
+        <button class="btn btn-sm" ${maxed || s.skillPoints < sk.cost ? "disabled" : ""}>${maxed ? "МАКСИМУМ" : `УЛУЧШИТЬ (${sk.cost} оч.)`}</button>`;
+      card.querySelector("button").onclick = () => {
+        if (cur < sk.max && s.skillPoints >= sk.cost) {
+          s.skillPoints -= sk.cost; s.skills[sk.id] = cur + 1;
+          s.hp = SaveManager.computeStats(s).maxHp; SaveManager.save(s);
+          Sound.playSFX("skill"); this.renderSkills(); this._app.refreshHUD();
+        }
       };
-      card.append(row, desc, bonus, button); grid.appendChild(card);
+      grid.appendChild(card);
     });
     const st = SaveManager.computeStats(s);
-    if (byId("skills-summary")) byId("skills-summary").textContent =
-      `Макс. HP: ${st.maxHp} • Быстр.: ${st.lightDmg} • Тяж.: ${st.heavyDmg} • Блок: ${Math.round(st.blockAbsorb * 100)}% • Энергия: ${st.maxEnergy} • КД: ${Math.round(st.cooldownMult * 100)}% • Скорость: ${Math.round(st.moveSpeedMult * 100)}%`;
+    document.getElementById("skills-summary").innerHTML = `
+      <span>Макс. HP: <b>${st.maxHp}</b></span><span>Быстр.: <b>${st.lightDmg}</b></span>
+      <span>Тяж.: <b>${st.heavyDmg}</b></span><span>Блок: <b>${Math.round(st.blockAbsorb * 100)}%</b></span>
+      <span>Энергия: <b>${st.maxEnergy}</b></span><span>КД приёмов: <b>${Math.round(st.cooldownMult * 100)}%</b></span>
+      <span>Скорость: <b>${Math.round(st.moveSpeedMult * 100)}%</b></span>`;
   },
+
   resetSkills() {
-    const s = this._app?.getState(); if (!s) return;
-    let refund = 0;
-    for (const k of Object.keys(s.skills)) { refund += s.skills[k] || 0; s.skills[k] = 0; }
-    s.skillPoints += refund; s.hp = SaveManager.computeStats(s).maxHp; SaveManager.save(s);
+    const s = this._app.getState(); let ref = 0;
+    for (const k of Object.keys(s.skills)) { ref += s.skills[k]; s.skills[k] = 0; }
+    s.skillPoints += ref; s.hp = SaveManager.computeStats(s).maxHp; SaveManager.save(s);
     Sound.playSFX("click"); this.renderSkills(); this._app.refreshHUD();
-    this.toast(`Навыки сброшены (+${refund} очков)`);
+    this.toast(`Навыки сброшены (+${ref} очков)`);
   },
+
   openWardrobe() { this.openModal("wardrobe-overlay"); this.renderWardrobe(); },
   selectWardrobeTab(tab, btn) {
-    if (!["costumes", "auras", "stands"].includes(tab)) return;
     Sound.playSFX("click"); this.activeWardrobeTab = tab;
-    btn?.parentElement?.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-    btn?.classList.add("active"); this.renderWardrobe();
+    btn.parentElement.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active"); this.renderWardrobe();
   },
+
   renderWardrobe() {
-    const s = this._app?.getState(), list = byId("wardrobe-items");
-    if (!s || !list) return;
-    list.replaceChildren();
-    const pCanvas = byId("wardrobe-preview"), pctx = pCanvas?.getContext("2d");
-    if (pctx) {
-      pctx.imageSmoothingEnabled = false; pctx.clearRect(0, 0, pCanvas.width, pCanvas.height);
-      const aura = AURAS.find(a => a.id === s.aura) || AURAS[0];
-      pctx.fillStyle = aura.color1 + "55"; pctx.beginPath(); pctx.arc(48, 52, 34, 0, Math.PI * 2); pctx.fill();
-      const stand = SpriteEngine.stands?.player?.idleR;
-      if (stand) pctx.drawImage(stand, 4, 8, 54, 48);
-      const costume = SpriteEngine.costumes?.[s.costume]?.ft?.idle;
-      if (costume) pctx.drawImage(costume, 26, 22, 66, 62);
-    }
-    if (byId("wardrobe-stand-badge")) byId("wardrobe-stand-badge").textContent = `Star Platinum (Мастерство: ${s.standMastery || 0})`;
-    if (byId("wardrobe-stand-desc")) byId("wardrobe-stand-desc").textContent = s.arrowShards > 0
+    const s = this._app.getState(), list = document.getElementById("wardrobe-items");
+    list.innerHTML = "";
+    const pCanvas = document.getElementById("wardrobe-preview"), pctx = pCanvas.getContext("2d");
+    pctx.imageSmoothingEnabled = false; pctx.clearRect(0, 0, 96, 96);
+    const aura = AURAS.find(a => a.id === s.aura) || AURAS[0];
+    pctx.fillStyle = aura.color1 + "55"; pctx.beginPath(); pctx.arc(48, 52, 36, 0, Math.PI * 2); pctx.fill();
+    pctx.drawImage(SpriteEngine.stands.star_platinum.idleR, 0, 4, 62, 74);
+    const spr = SpriteEngine.costumes[s.costume]?.ft.idle;
+    if (spr) pctx.drawImage(spr, 26, 16, 66, 80);
+
+    document.getElementById("wardrobe-stand-badge").textContent = `Star Platinum (Мастерство: ${s.standMastery})`;
+    document.getElementById("wardrobe-stand-desc").textContent = s.arrowShards > 0
       ? `Осколки Стрелы: ${s.arrowShards}. Стенд укреплён силой судьбы!`
-      : "Начальная ослабленная форма. Побеждайте в боях для роста мастерства.";
-    const addCard = (title, description, status, selected, action, locked = false) => {
-      const card = document.createElement("div");
-      card.className = "item-card" + (selected ? " selected" : "") + (locked ? " locked" : "");
-      const strong = document.createElement("strong"); strong.className = "c-gold"; strong.textContent = title;
-      const desc = document.createElement("span"); desc.style.fontSize = "11px"; desc.textContent = description;
-      const state = document.createElement("span"); state.style.cssText = "font-size:10px;color:var(--green-ok)"; state.textContent = status;
-      card.append(strong, desc, state);
-      if (action && !locked) card.addEventListener("click", action);
-      list.appendChild(card);
-    };
+      : "Начальная форма. Побеждайте в боях для роста мастерства.";
+
     if (this.activeWardrobeTab === "costumes") {
       COSTUMES.forEach(c => {
-        const unlocked = (s.unlockedCostumes || []).includes(c.id);
-        addCard(c.name, c.desc, s.costume === c.id ? "● ЭКИПИРОВАНО" : unlocked ? "Нажмите, чтобы надеть" : "Закрыто (победите босса)", s.costume === c.id,
-          unlocked ? () => { s.costume = c.id; SaveManager.save(s); Sound.playSFX("click"); this.renderWardrobe(); } : null, !unlocked);
+        const unl = s.unlockedCostumes.includes(c.id), card = document.createElement("div");
+        card.className = "item-card" + (s.costume === c.id ? " selected" : "") + (!unl ? " locked" : "");
+        card.innerHTML = `<strong class="c-gold">${c.name}</strong><span style="font-size:11px;">${c.desc}</span><span style="font-size:10px;color:${unl ? "var(--green-ok)" : "var(--crimson)"}">${s.costume === c.id ? "● ЭКИПИРОВАНО" : (unl ? "Нажмите, чтобы надеть" : "Закрыто (Спасите Какёина)")}</span>`;
+        if (unl) card.onclick = () => { s.costume = c.id; SaveManager.save(s); Sound.playSFX("click"); this.renderWardrobe(); };
+        list.appendChild(card);
       });
     } else if (this.activeWardrobeTab === "auras") {
-      AURAS.forEach(a => addCard(a.name, a.desc, s.aura === a.id ? "● АКТИВНО" : "Выбрать эффект", s.aura === a.id,
-        () => { s.aura = a.id; SaveManager.save(s); Sound.playSFX("click"); this.renderWardrobe(); }));
+      AURAS.forEach(a => {
+        const card = document.createElement("div");
+        card.className = "item-card" + (s.aura === a.id ? " selected" : "");
+        card.innerHTML = `<strong style="color:${a.color2}">${a.name}</strong><span style="font-size:11px;">${a.desc}</span><span style="font-size:10px;color:var(--gold)">${s.aura === a.id ? "● АКТИВНО" : "Выбрать эффект"}</span>`;
+        card.onclick = () => { s.aura = a.id; SaveManager.save(s); Sound.playSFX("click"); this.renderWardrobe(); };
+        list.appendChild(card);
+      });
     } else {
-      STAND_INFO.forEach(st => addCard(st.name, st.desc, st.unlocked ? "Активный стенд" : "Условие: сюжет Part 3 + DIO", st.unlocked, null, !st.unlocked));
+      STAND_INFO.forEach(st => {
+        const card = document.createElement("div");
+        card.className = "item-card" + (st.unlocked ? " selected" : " locked");
+        card.innerHTML = `<strong class="c-gold">${st.name}</strong><span style="font-size:11px;">${st.desc}</span><span style="font-size:10px;color:${st.unlocked ? "var(--green-ok)" : "var(--orange)"}">${st.unlocked ? "Активный стенд" : "Условие: Сюжет Part 3 + ДИО"}</span>`;
+        list.appendChild(card);
+      });
     }
   },
+
   openJournal() {
-    const s = this._app?.getState(), je = byId("journal-entries");
-    if (!s || !je) return;
-    je.replaceChildren();
-    (s.journal || []).slice().reverse().forEach(it => {
+    const s = this._app.getState(), je = document.getElementById("journal-entries");
+    je.innerHTML = "";
+    s.journal.slice().reverse().forEach(it => {
       const d = document.createElement("div");
       d.style.cssText = "background:#26140c;border:1px solid var(--border-warm);padding:7px;";
-      const head = document.createElement("div"); head.className = "hud-row";
-      const title = document.createElement("strong"); title.className = "c-gold"; title.textContent = it.tag || "";
-      const category = document.createElement("span"); category.className = "c-orange"; category.style.fontSize = "10px"; category.textContent = it.cat || "";
-      const body = document.createElement("div"); body.style.marginTop = "3px"; body.textContent = it.text || "";
-      head.append(title, category); d.append(head, body); je.appendChild(d);
+      d.innerHTML = `<div class="hud-row"><strong class="c-gold">${it.tag}</strong><span class="c-orange" style="font-size:10px;">${it.cat}</span></div><div style="margin-top:3px;">${it.text}</div>`;
+      je.appendChild(d);
     });
-    const st = SaveManager.computeStats(s), inventory = byId("inventory-list");
-    if (inventory) inventory.textContent =
-      `Травяной чай: ${s.inventory?.tea || 0} шт. • Осколки Стрелы: ${s.arrowShards || 0} • Star Platinum: мастерство ${s.standMastery || 0} • Побед: ${s.stats?.wins || 0} • Поражений: ${s.stats?.losses || 0} • Макс. комбо: ${s.stats?.maxCombo || 0} • HP: ${st.maxHp} • Быстр.: ${st.lightDmg} • Тяж.: ${st.heavyDmg}`;
+    const st = SaveManager.computeStats(s);
+    document.getElementById("inventory-list").innerHTML = `
+      <div style="background:#26140c;border:1px solid var(--border-warm);padding:8px;"><b class="c-gold">Травяной чай:</b> ${s.inventory.tea || 0} шт.<div class="hint-muted">Клавиша [1] в бою: лечит 35% HP</div></div>
+      <div style="background:#26140c;border:1px solid var(--border-warm);padding:8px;"><b class="c-gold">Осколки Стрелы:</b> ${s.arrowShards} шт.<div class="hint-muted">Добываются для будущей системы стендов</div></div>
+      <div style="background:#26140c;border:1px solid var(--border-warm);padding:8px;"><b class="c-gold">Star Platinum (Нач.)</b><div>Мастерство: ${s.standMastery} • Бонус урона: +${Math.floor(s.standMastery / 50) * 5}%</div></div>
+      <div style="background:#26140c;border:1px solid var(--border-warm);padding:8px;"><b class="c-gold">Статистика</b><div>Побед: ${s.stats.wins} • Поражений: ${s.stats.losses} • Макс. комбо: ${s.stats.maxCombo}<br/>HP: ${st.maxHp} • Быстр.: ${st.lightDmg} • Тяж.: ${st.heavyDmg} • Блок: ${Math.round(st.blockAbsorb * 100)}%</div></div>`;
     this.openModal("journal-overlay");
   },
+
   openPause() { Sound.playSFX("click"); this.openModal("pause-overlay"); }
 };
