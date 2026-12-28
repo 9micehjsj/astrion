@@ -50,9 +50,11 @@ export const UI = {
     if (byId("hud-hp-bar")) byId("hud-hp-bar").style.width = `${Math.max(0, Math.min(100, (s.hp / st.maxHp) * 100))}%`;
     if (byId("hud-sp-txt")) byId("hud-sp-txt").textContent = `Очки: ${s.skillPoints}`;
     if (byId("hud-loc")) byId("hud-loc").textContent = WorldData.maps[mapId]?.name || "ЛОББИ";
-    if (byId("hud-quest")) byId("hud-quest").textContent = !s.story?.alleyCleared
-      ? "Part 3: Найдите проход через Переулок Синдиката"
-      : (!s.story?.bossDefeated ? "Part 3: Победите Вэйна на Крыше Склада" : `Глава 1 пройдена! Осколков Стрелы: ${s.arrowShards || 0}`);
+    if (byId("hud-quest")) byId("hud-quest").textContent = !s.story?.avdolPassed
+      ? "Part 3: Встретьте Джозефа и Абдула в участке Токио"
+      : (!s.story?.kakyoinCleared
+        ? "Part 3: Остановите Какёина во дворе школы"
+        : `Завязка Part 3 пройдена! Осколков Стрелы: ${s.arrowShards || 0}`);
   },
   updateControlsHint(mode) {
     const h = byId("controls-hint");
