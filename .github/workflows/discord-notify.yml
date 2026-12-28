@@ -1,0 +1,32 @@
+name: Discord commit notifications
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send commit summary to Discord
+        if: ${{ secrets.DISCORD_WEBHOOK_URL != '' }}
+        env:
+          WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          COMMIT_SHA: ${{ github.sha }}
+          ACTOR: ${{ github.actor }}
+          REPOSITORY: ${{ github.repository }}
+          COMPARE_URL: ${{ github.event.compare }}
+          ADDED: ${{ toJson(github.event.head_commit.added) }}
+          MODIFIED: ${{ toJson(github.event.head_commit.modified) }}
+          REMOVED: ${{ toJson(github.event.head_commit.removed) }}
+        run: |
+          FILES=$(printf '%s\n%s\n%s' "$ADDED" "$MODIFIED" "$REMOVED" | jq -r 'select(length > 0) | fromjson? // empty | .[]?' | sed 's/^/- /' | head -30)
+          MESSAGE="**Обновление JOJO: ECHOES OF FATE**\n**Коммит:** ${COMMIT_SHA:0:7} — ${COMMIT_MESSAGE}\n**Автор:** ${ACTOR}\n**Файлы:**\n${FILES:-Изменения не указаны}\n${COMPARE_URL}"
+          jq -n --arg content "$MESSAGE" '{content: $content}' > payload.json
+          curl --fail-with-body --silent --show-error \
+            -H "Content-Type: application/json" \
+            -d @payload.json "$WEBHOOK_URL"
