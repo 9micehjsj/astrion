@@ -167,6 +167,14 @@ export const Game = {
       s.skillPoints += 1; s.hp = SaveManager.computeStats(s).maxHp;
       UI.toast(`УРОВЕНЬ ${s.level}! +1 Очко навыков`);
     }
+    if (enemyId === "avdol_test" && !s.story.avdolPassed) {
+      s.story.avdolPassed = true;
+      this.recordDecision("Испытание Абдула", "Сюжет", "Ты обуздал Star Platinum. Проход во двор школы Токио открыт.");
+    }
+    if (enemyId === "kakyoin_boss" && !s.story.kakyoinCleared) {
+      s.story.kakyoinCleared = true;
+      this.recordDecision("Какёин освобождён", "Судьбоносное", "Какёин побеждён, влияние бутона плоти снято. Путь в особняк Куджо открыт.");
+    }
     if (enemyId === "syndicate_brawler" && !s.story.alleyCleared) {
       s.story.alleyCleared = true;
       this.recordDecision("Переулок Синдиката", "Сюжет", "Боец «Алый Коготь» повержен. Дверь на Крышу открыта.");
