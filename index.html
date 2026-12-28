@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BIZARRE WORLD — Лобби</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/ui.css" />
+</head>
+<body>
+  <div id="game-stage">
+    <canvas id="game-canvas" aria-label="Игровой экран BIZARRE WORLD"></canvas>
+
+    <div id="hud" aria-live="polite">
+      <div class="hud-panel hud-player">
+        <div class="portrait-frame portrait-frame--sm">
+          <canvas id="hud-portrait" width="32" height="32"></canvas>
+        </div>
+        <div class="hud-player__meta">
+          <div class="hud-player__name">Джотаро Куджо</div>
+          <div class="hud-player__sub">Зал Заката · Стартовая комната</div>
+        </div>
+      </div>
+
+      <div class="hud-panel hud-lobby">
+        <div class="hud-lobby__title">BIZARRE WORLD</div>
+        <div class="hud-lobby__status">
+          <span class="status-dot" aria-hidden="true"></span>
+          Лобби: 1 / 12 · локальный режим
+        </div>
+      </div>
+    </div>
+
+    <div id="controls-bar">
+      <span class="key-hint"><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> Ходить</span>
+      <span class="key-sep" aria-hidden="true">·</span>
+      <span class="key-hint"><kbd>E</kbd> / <kbd>Пробел</kbd> Взаимодействовать</span>
+      <span class="key-sep" aria-hidden="true">·</span>
+      <span class="key-hint"><kbd>Esc</kbd> Закрыть окно</span>
+    </div>
+
+    <div id="dialogue-overlay" class="dialogue-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="dialogue-speaker">
+      <div class="dialogue-box" id="dialogue-box">
+        <div class="portrait-frame portrait-frame--lg">
+          <canvas id="dialogue-portrait" width="32" height="32"></canvas>
+        </div>
+        <div class="dialogue-body">
+          <div class="dialogue-header">
+            <span id="dialogue-speaker" class="dialogue-speaker"></span>
+            <span id="dialogue-role" class="dialogue-role"></span>
+          </div>
+          <p id="dialogue-text" class="dialogue-text"></p>
+          <div class="dialogue-footer">
+            <span id="dialogue-counter" class="dialogue-counter"></span>
+            <div class="dialogue-actions">
+              <button type="button" id="dialogue-close-btn" class="pixel-btn pixel-btn--muted">Закрыть [Esc]</button>
+              <button type="button" id="dialogue-next-btn" class="pixel-btn">Далее [E] ▼</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="error-overlay" class="error-overlay hidden" role="alert"></div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/sprites/palette.js"></script>
+  <script src="js/sprites/characters.js"></script>
+  <script src="js/sprites/environment.js"></script>
+  <script src="js/world/map.js"></script>
+  <script src="js/world/npcs.js"></script>
+  <script src="js/entities/player.js"></script>
+  <script src="js/systems/input.js"></script>
+  <script src="js/systems/dialogue.js"></script>
+  <script src="js/systems/camera.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
