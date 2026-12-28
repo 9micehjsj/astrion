@@ -4,97 +4,94 @@ import { SaveManager } from "./save.js";
 
 const buildDialogues = (app, dlg) => ({
   joseph_lobby: {
-    speaker: "Стратег Джозеф", role: "Наставник Лобби", actor: "joseph",
-    text: () => `Приветствую, ${app.getState().name}! Зайди в Личную комнату слева — поспи на кровати для прокачки навыков или проверь Гардероб. Центральная дверь ведёт в Part 3.`,
+    speaker: "Джозеф Джостар", role: "Наставник", actor: "joseph",
+    text: () => \`Рад видеть тебя, \${app.getState().name}! В Личной комнате слева можешь поспать на кровати (открывает Древо навыков) и заглянуть в Гардероб. Центральная дверь ведёт к началу пути в Токио.\`,
     choices: [
-      { text: "Как работает стенд Star Platinum?", action: () => dlg.say("Стратег Джозеф", "Наставник", "joseph", "Сейчас твой стенд ослаблен: призывай на [U], бей Шквалом [I] и Проломом [O]. Остановка времени откроется позже после встречи с Дио!") },
-      { text: "Спасибо, отправляюсь в путь.", action: () => dlg.close() }
+      { text: "Почему сила моего стенда ограничена?", action: () => dlg.say("Джозеф Джостар", "Наставник", "joseph", "Твой Star Platinum только пробудился: пользуйся призывом [U], Шквалом [I] и Проломом [O]. Его истинный предел откроется лишь на пути к ДИО в Египте!") },
+      { text: "Я готов выдвигаться.", action: () => dlg.close() }
     ]
   },
+
   kai_lobby: {
     speaker: "Мастер Кай", role: "Инструктор дуэлей", actor: "trainer",
-    text: () => "Справа — Тренировочный зал. Жми Блок [L] перед ударом врага для Контратаки (Parry) и пробивай чужой блок тяжелым ударом [K]!",
-    choices: [{ text: "Понятно, пригодится в бою.", action: () => dlg.close() }]
+    text: () => "В правой двери — Тренировочный зал. Нажимай Блок [L] прямо в момент вражеского удара, чтобы провести Контратаку (Parry), а чужой блок ломай тяжёлым ударом [K] или Проломом [O].",
+    choices: [{ text: "Запомню.", action: () => dlg.close() }]
   },
+
   training_duel: {
-    speaker: "Алый Ученик", role: "Спарринг-партнёр", actor: "trainer",
-    text: () => "Готов отточить комбо и реакцию в 2D-режиме?",
+    speaker: "Спарринг-ученик", role: "Тренировочный зал", actor: "trainer",
+    text: () => "Хочешь отработать серию [J-J-J], отмену в [K] и приёмы стенда в 2D-бою?",
     choices: [
-      { text: "Начать спарринг (Обычный)", action: () => { dlg.close(); app.startFight("training_dummy"); } },
-      { text: "Начать спарринг (Мастер-режим)", action: () => { dlg.close(); app.startFight("training_hard"); } },
-      { text: "Пока не готов.", action: () => dlg.close() }
+      { text: "Спарринг (Обычный)", action: () => { dlg.close(); app.startFight("training_dummy"); } },
+      { text: "Спарринг (Сложный)", action: () => { dlg.close(); app.startFight("training_hard"); } },
+      { text: "Позже.", action: () => dlg.close() }
     ]
   },
-  kenji_story: {
-    speaker: "Дозорный Кенджи", role: "Страж квартала", actor: "kenji",
-    text: () => app.getState().story.bossDefeated
-      ? "Ты одолел Вэйна! Дорога к тайне стрелы и следующим главам Part 3 открыта."
-      : "Люди Синдиката перекрыли переулок на востоке. Поговори со свидетелем у южного угла.",
-    choices: [{ text: "Я разберусь.", action: () => { const s = app.getState(); s.story.kenjiTalked = true; SaveManager.save(s); dlg.close(); } }]
+
+  joseph_cell: {
+    speaker: "Джозеф Джостар", role: "Участок Токио", actor: "joseph",
+    text: () => app.getState().story.avdolPassed
+      ? "Отлично! Теперь ты умеешь сдерживать Star Platinum. Выдвигайся на восток во двор школы — кто-то уже следит за нами."
+      : "Хватит сидеть в изоляторе и называть это «злым духом»! То, что принесло тебе вещи в камеру — твой Стенд. Поговори с Абдулом: он поможет тебе взять его под контроль.",
+    choices: [{ text: "Понял. Поговорю с Абдулом.", action: () => dlg.close() }]
   },
-  informant_story: {
-    speaker: "Таинственный Информатор", role: "Свидетель", actor: "informant",
-    text: () => app.getState().story.informantChoice
-      ? "Я сказал всё, что знал. Остерегайся Вэйна на крыше склада."
-      : "Тс-с! Люди Вэйна рыщут по переулку. Зачем ты здесь под вечер?",
-    choices: () => {
-      const s = app.getState();
-      if (s.story.informantChoice) return [{ text: "Удачи.", action: () => dlg.close() }];
-      return [
-        { text: "Ищу следы засады. Говори, кто впереди.", action: () => {
-          app.recordDecision("Допрос информатора", "Обычное", "Вы прямо потребовали сведения о засаде.");
-          s.story.informantChoice = "direct"; SaveManager.save(s);
-          dlg.say("Информатор", "Свидетель", "informant", "В переулке стоит «Алый Коготь». Лови его блоком [L] на контратаке!");
+
+  avdol_cell: {
+    speaker: "Мохаммед Абдул", role: "Хранитель Magician's Red", actor: "avdol",
+    text: () => app.getState().story.avdolPassed
+      ? "Твой Star Platinum силён и точен. Проход во двор школы открыт! Если хочешь потренироваться против моего огня ещё раз — я готов."
+      : "Чтобы выбраться наружу и не навредить людям, ты должен обуздать свой стенд в честной дуэли. Мой «Magician's Red» проверит тебя на прочность!",
+    choices: () => app.getState().story.avdolPassed
+      ? [{ text: "Повторная дуэль с Абдулом", action: () => { dlg.close(); app.startFight("avdol_test"); } }, { text: "Идти дальше", action: () => dlg.close() }]
+      : [
+        { text: "Принять испытание Абдула!", action: () => {
+          app.recordDecision("Испытание в участке", "Обычное", "Вы вступили в тренировочную дуэль с Мохаммедом Абдулом, чтобы обуздать Star Platinum.");
+          dlg.close(); app.startFight("avdol_test");
         }},
-        { text: "Держи монеты и отойди в безопасное место.", action: () => {
-          app.recordDecision("Помощь свидетелю", "Важное", "Вы позаботились о жителе и получили Травяной чай.");
-          s.story.informantChoice = "kind"; s.inventory.tea = (s.inventory.tea || 0) + 1; SaveManager.save(s); app.refreshHUD();
-          dlg.say("Информатор", "Свидетель", "informant", "Благодарю! Возьми Травяной чай ([1] в бою). Я оставил сундук на севере площади открытым.");
-        }},
-        { text: "А ты не из Синдиката? Отдавай содержимое тайника!", action: () => {
-          app.recordDecision("Дерзкая проверка", "Судьбоносное", "Вы прижали информатора и получили доступ к тайнику, потеряв его доверие.");
-          s.story.informantChoice = "bold"; SaveManager.save(s);
-          dlg.say("Информатор", "Свидетель", "informant", "Грх!.. Бери всё из сундука на севере, только не трогай меня!");
-        }}
-      ];
-    }
+        { text: "Осмотреться перед боем", action: () => dlg.close() }
+      ]
   },
-  alley_brawler: {
-    speaker: "Боец «Алый Коготь»", role: "Агент Синдиката", actor: "brawler",
-    text: () => app.getState().story.alleyCleared
-      ? "Твой стенд слишком быстр... Проход на крышу открыт."
-      : "Стой! Никто не пройдёт на крышу склада живым!",
-    choices: () => app.getState().story.alleyCleared
-      ? [{ text: "Повторный бой", action: () => { dlg.close(); app.startFight("syndicate_brawler"); } }, { text: "Пройти дальше", action: () => dlg.close() }]
-      : [{ text: "Вступить в бой!", action: () => { dlg.close(); app.startFight("syndicate_brawler"); } }, { text: "Отступить", action: () => dlg.close() }]
-  },
-  boss_wayne: {
-    speaker: "Вэйн «Железный Скорпион»", role: "Главарь засады", actor: "boss",
-    text: () => app.getState().story.bossDefeated
-      ? "Ты достоин Осколка Стрелы. Хочешь снова испытать мой Crimson Sting?"
-      : "Значит, это ты разметал моих людей? Мой «Crimson Sting» разорвёт тебя на этом закате!",
+
+  kakyoin_courtyard: {
+    speaker: "Нориаки Какёин", role: "Школьный двор", actor: "kakyoin",
+    text: () => app.getState().story.kakyoinCleared
+      ? "Я больше не под властью бутона плоти... Можем провести дружеский спарринг, либо заходи в Особняк Куджо на севере."
+      : "Значит, слухи о твоём стенде не врали. Но по приказу моего господина этот вечер станет для тебя последним. Встречай «Hierophant Green»!",
     choices: () => {
-      if (app.getState().story.bossDefeated) {
-        return [{ text: "Повторная битва с Боссом", action: () => { dlg.close(); app.startFight("boss_wayne"); } }, { text: "Вернуться", action: () => dlg.close() }];
+      if (app.getState().story.kakyoinCleared) {
+        return [{ text: "Дружеская дуэль с Какёином", action: () => { dlg.close(); app.startFight("kakyoin_boss"); } }, { text: "Назад", action: () => dlg.close() }];
       }
       return [
-        { text: "«Твоей злобе конец. Star Platinum!»", action: () => {
-          app.recordDecision("Стойка перед Вэйном", "Важное", "Вы приняли вызов уверенно (+20 стартовой энергии).");
-          dlg.close(); app.startFight("boss_wayne", { bonusEnergy: 20 });
+        { text: "«С тебя слетит эта спесь. Покажи своего стенда!»", action: () => {
+          app.recordDecision("Засада во дворе", "Важное", "Вы приняли вызов Какёина в лоб (+10% урона в начале боя).");
+          dlg.close(); app.startFight("kakyoin_boss", { bonusDmgMult: 1.1 });
         }},
-        { text: "«Посмотрим, выдержит ли твой стенд мой натиск!»", action: () => {
-          app.recordDecision("Яростный натиск", "Важное", "Вы бросились в атаку первым (+10% урона).");
-          dlg.close(); app.startFight("boss_wayne", { bonusDmgMult: 1.1 });
-        }}
+        { text: "«С ним что-то не так... Постараюсь остановить его осторожно!»", action: () => {
+          app.recordDecision("Проницательный взгляд", "Судьбоносное", "Вы заметили странное влияние на разум противника (+25 стартовой энергии стенда).");
+          app.getState().story.kakyoinMercy = true; SaveManager.save(app.getState());
+          dlg.close(); app.startFight("kakyoin_boss", { bonusEnergy: 25 });
+        }},
       ];
     }
+  },
+
+  joseph_mansion: {
+    speaker: "Джозеф Джостар", role: "Особняк Куджо", actor: "joseph",
+    text: () => "Тень ДИО пробудила древнее проклятие в нашей семье, и у нас есть лишь 50 дней, чтобы добраться до Каира. В следующей главе мы отправляемся в путь!",
+    choices: [{ text: "Мы найдём ДИО и спасём Холли.", action: () => dlg.close() }]
+  },
+
+  kakyoin_ally: {
+    speaker: "Нориаки Какёин", role: "Союзник", actor: "kakyoin",
+    text: () => "Ты рискнул своей жизнью, чтобы извлечь бутон плоти из моего лба. Я и Hierophant Green отправимся с вами в Египет — в долгу я не останусь.",
+    choices: [{ text: "Добро пожаловать в команду, Какёин.", action: () => dlg.close() }]
   }
 });
 
 export const Dialogue = {
-  active: false, currentChoices: [], _defs: null, _app: null, _choiceLock: false,
+  active: false, currentChoices: [], _defs: null,
 
-  init(app) { this._app = app; this._defs = buildDialogues(app, this); },
+  init(app) { this._defs = buildDialogues(app, this); },
 
   open(dlgId) {
     const def = this._defs?.[dlgId];
@@ -105,48 +102,58 @@ export const Dialogue = {
   },
 
   say(speaker, role, actorKey, text, choices = [{ text: "Продолжить", action: () => this.close() }]) {
-    const ids = ["dlg-speaker", "dlg-role", "dlg-text", "dlg-choices", "dialogue-overlay"];
-    const nodes = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
-    if (ids.some(id => !nodes[id])) return;
-    this.active = true; this._choiceLock = false;
+    const speakerEl = document.getElementById("dlg-speaker");
+    const roleEl = document.getElementById("dlg-role");
+    const textEl = document.getElementById("dlg-text");
+    const portrait = document.getElementById("dialogue-portrait");
+    const choicesBox = document.getElementById("dlg-choices");
+    const overlay = document.getElementById("dialogue-overlay");
+    if (!speakerEl || !roleEl || !textEl || !portrait || !choicesBox || !overlay) return;
+
+    this.active = true;
     this.currentChoices = Array.isArray(choices) ? choices : [];
     Sound.playSFX("click");
-    nodes["dlg-speaker"].textContent = speaker ?? "";
-    nodes["dlg-role"].textContent = role ?? "";
-    nodes["dlg-text"].textContent = text ?? "";
-    const pCanvas = document.getElementById("dialogue-portrait");
-    const pctx = pCanvas?.getContext?.("2d");
+    speakerEl.textContent = speaker ?? "";
+    roleEl.textContent = role ?? "";
+    textEl.textContent = text ?? "";
+
+    const pctx = portrait.getContext?.("2d");
     if (pctx) {
       pctx.imageSmoothingEnabled = false;
-      pctx.fillStyle = "#1a0e08"; pctx.fillRect(0, 0, pCanvas.width, pCanvas.height);
-      const spr = SpriteEngine.actors?.[actorKey]?.td;
-      if (spr) pctx.drawImage(spr, 0, 0, 16, 14, 4, 4, 32, 28);
+      pctx.fillStyle = "#1a0e08";
+      pctx.fillRect(0, 0, portrait.width || 40, portrait.height || 40);
+      const spr = SpriteEngine.actors[actorKey]?.td;
+      if (spr) pctx.drawImage(spr, 2, 2, 24, 22, 4, 4, 32, 30);
     }
-    const chBox = nodes["dlg-choices"];
-    chBox.replaceChildren();
+
+    choicesBox.innerHTML = "";
     this.currentChoices.forEach((ch, idx) => {
       const b = document.createElement("button");
       b.className = "choice-btn";
-      b.textContent = `[${idx + 1}] ${ch.text}`;
-      b.addEventListener("click", () => this.chooseByIndex(idx), { once: true });
-      chBox.appendChild(b);
+      b.textContent = \`[\${idx + 1}] \${ch.text}\`;
+      b.onclick = () => {
+        if (!this.active || !this.currentChoices[idx]) return;
+        Sound.playSFX("click");
+        document.activeElement?.blur?.();
+        ch.action?.();
+      };
+      choicesBox.appendChild(b);
     });
-    nodes["dialogue-overlay"].classList.add("active");
+    overlay.classList.add("active");
   },
 
   chooseByIndex(idx) {
-    if (!this.active || this._choiceLock || !this.currentChoices[idx]) return;
-    this._choiceLock = true;
-    const action = this.currentChoices[idx].action;
+    const choice = this.active ? this.currentChoices[idx] : null;
+    if (!choice) return;
     Sound.playSFX("click");
     document.activeElement?.blur?.();
-    try { action?.(); } catch (error) { console.error("Dialogue choice failed:", error); this._choiceLock = false; }
+    choice.action?.();
   },
 
   close() {
-    this.active = false; this._choiceLock = false; this.currentChoices = [];
+    this.active = false;
+    this.currentChoices = [];
     document.getElementById("dialogue-overlay")?.classList.remove("active");
-    document.getElementById("dlg-choices")?.replaceChildren();
     document.activeElement?.blur?.();
   }
 };
