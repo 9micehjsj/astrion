@@ -1,0 +1,2026 @@
+BIZARRE WORLD — ПОЛНЫЙ СНИМОК ИСХОДНОГО КОДА
+Репозиторий: https://github.com/9micehjsj/astrion
+Ветка: main
+Сформировано: 2026-12-28
+
+
+
+================================================================================================
+FILE: css/main.css
+================================================================================================
+:root {
+  /* Основная тёплая палитра BIZARRE WORLD */
+  --bw-espresso: #1c110d;
+  --bw-dark-brown: #2a1811;
+  --bw-wood: #47281a;
+  --bw-wood-light: #6e3d24;
+  --bw-amber: #d98224;
+  --bw-orange: #ec6d24;
+  --bw-gold: #f5c654;
+  --bw-gold-bright: #ffe699;
+  --bw-red: #b53335;
+  --bw-red-dark: #751f24;
+  --bw-cream: #fff1d6;
+  --bw-cream-muted: #dfcaa3;
+
+  --bw-font: "Courier New", "Liberation Mono", "DejaVu Sans Mono", Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bw-espresso);
+  background-image:
+    radial-gradient(circle at 50% 45%, #3a2015 0%, #1c110d 72%, #120a08 100%);
+  color: var(--bw-cream);
+  font-family: var(--bw-font);
+  user-select: none;
+  -webkit-font-smoothing: none;
+}
+
+#game-stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#game-canvas {
+  display: block;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  background-color: #180f0c;
+  box-shadow: 0 0 80px rgba(0, 0, 0, 0.72);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.error-overlay {
+  position: fixed;
+  inset: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(28, 17, 13, 0.96);
+  border: 3px solid var(--bw-red);
+  color: var(--bw-cream);
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+  z-index: 100;
+}
+
+
+================================================================================================
+FILE: css/ui.css
+================================================================================================
+:root {
+  --bw-espresso: #140b08;
+  --bw-dark-brown: #24140e;
+  --bw-wood: #47281a;
+  --bw-wood-light: #6e3d24;
+  --bw-amber: #d98224;
+  --bw-orange: #ec6d24;
+  --bw-gold: #f5c654;
+  --bw-gold-bright: #ffe89e;
+  --bw-red: #b53335;
+  --bw-red-dark: #751f24;
+  --bw-cream: #fff2d6;
+  --bw-cream-muted: #dec8a0;
+
+  /* Чёткий пиксельный шрифт в стиле Minecraft / Undertale */
+  --bw-font-pixel: "Pixelify Sans", "Press Start 2P", "Lucida Console", monospace;
+  --bw-font-title: "Press Start 2P", "Pixelify Sans", "Lucida Console", monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #381e14 0%, #140b08 75%, #0c0605 100%);
+  color: var(--bw-cream);
+  font-family: var(--bw-font-pixel);
+  font-smooth: never;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeSpeed;
+  user-select: none;
+}
+
+#game-stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#game-canvas {
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  background-color: #140b08;
+  box-shadow: 0 0 80px rgba(0, 0, 0, 0.78);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.error-overlay {
+  position: fixed;
+  inset: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #140b08;
+  border: 4px solid var(--bw-red);
+  color: var(--bw-cream);
+  font-size: 16px;
+  line-height: 1.6;
+  text-align: center;
+  text-shadow: 2px 2px 0 #000;
+  z-index: 120;
+}
+
+/* ===== Верхний HUD (чёткие жёсткие пиксельные тени в духе Minecraft) ===== */
+#hud {
+  position: fixed;
+  top: 12px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.hud-panel {
+  pointer-events: auto;
+  background: #1b0f0b;
+  border: 3px solid var(--bw-cream);
+  box-shadow:
+    inset 0 0 0 2px #59311d,
+    0 4px 0 #0b0504;
+  padding: 6px 10px;
+}
+
+.hud-player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hud-player__name {
+  font-family: var(--bw-font-title);
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--bw-gold-bright);
+  text-shadow: 2px 2px 0 #000;
+}
+
+.hud-player__sub {
+  margin-top: 3px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--bw-cream-muted);
+  text-shadow: 2px 2px 0 #000;
+}
+
+.hud-lobby {
+  text-align: right;
+}
+
+.hud-lobby__title {
+  font-family: var(--bw-font-title);
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--bw-gold);
+  text-shadow: 2px 2px 0 #000;
+}
+
+.hud-lobby__status {
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--bw-cream);
+  text-shadow: 2px 2px 0 #000;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--bw-orange);
+  border: 2px solid var(--bw-gold-bright);
+}
+
+.status-dot.online {
+  background: #5ee37d;
+  border-color: #d6ffe0;
+}
+
+.hud-quick-actions {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.hud-music-title {
+  font-size: 12px;
+  color: var(--bw-gold-bright);
+  text-shadow: 1px 1px 0 #000;
+}
+
+/* ===== Рамки портретов ===== */
+.portrait-frame {
+  flex-shrink: 0;
+  background: #2b1811;
+  border: 3px solid var(--bw-amber);
+  box-shadow: inset 0 0 0 2px #0f0705;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.portrait-frame canvas {
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.portrait-frame--sm {
+  width: 44px;
+  height: 44px;
+}
+
+.portrait-frame--sm canvas {
+  width: 40px;
+  height: 40px;
+}
+
+.portrait-frame--lg {
+  width: 86px;
+  height: 86px;
+}
+
+.portrait-frame--lg canvas {
+  width: 80px;
+  height: 80px;
+}
+
+/* ===== Чат лобби ===== */
+.chat-panel {
+  position: fixed;
+  left: 14px;
+  bottom: 52px;
+  width: 270px;
+  background: rgba(16, 9, 7, 0.92);
+  border: 3px solid #d9b679;
+  box-shadow: 0 4px 0 #090403;
+  z-index: 25;
+}
+
+.chat-panel.collapsed .chat-log,
+.chat-panel.collapsed .chat-form {
+  display: none;
+}
+
+.chat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 8px;
+  background: #2e1911;
+  border-bottom: 2px solid #7d4e29;
+  font-family: var(--bw-font-title);
+  font-size: 8px;
+  color: var(--bw-gold-bright);
+  text-shadow: 1px 1px 0 #000;
+}
+
+.chat-log {
+  height: 112px;
+  overflow-y: auto;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 1.3;
+  text-shadow: 1px 1px 0 #000;
+  user-select: text;
+}
+
+.chat-msg {
+  word-break: break-word;
+}
+
+.chat-msg--system {
+  color: var(--bw-gold);
+}
+
+.chat-msg__name {
+  font-weight: 700;
+  color: var(--bw-gold-bright);
+}
+
+.chat-form {
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  border-top: 2px solid #4a2a19;
+}
+
+.chat-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 6px;
+  background: #120907;
+  border: 2px solid #8a5628;
+  color: var(--bw-cream);
+  font-family: var(--bw-font-pixel);
+  font-size: 13px;
+  outline: none;
+}
+
+.chat-form input:focus {
+  border-color: var(--bw-gold);
+}
+
+/* ===== Нижняя строка управления ===== */
+#controls-bar {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: #140b08;
+  border: 3px solid var(--bw-cream);
+  box-shadow: 0 4px 0 #000;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--bw-cream);
+  text-shadow: 2px 2px 0 #000;
+  white-space: nowrap;
+  z-index: 20;
+}
+
+#controls-bar.dimmed {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.key-hint kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  background: #47281a;
+  border: 2px solid var(--bw-gold);
+  color: var(--bw-gold-bright);
+  font-family: var(--bw-font-pixel);
+  font-size: 12px;
+  font-weight: 700;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.key-sep {
+  color: var(--bw-amber);
+}
+
+/* ===== Диалог в стиле Undertale ===== */
+.dialogue-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px 20px 22px;
+  background: rgba(8, 4, 3, 0.35);
+  z-index: 40;
+}
+
+.dialogue-box {
+  width: min(860px, 100%);
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 16px 18px;
+  background: #0d0706;
+  border: 4px solid #fff3db;
+  box-shadow:
+    inset 0 0 0 2px #59321e,
+    0 6px 0 #000;
+}
+
+.dialogue-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.dialogue-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.dialogue-speaker {
+  font-family: var(--bw-font-title);
+  font-size: 12px;
+  color: var(--bw-gold-bright);
+  text-shadow: 2px 2px 0 #000;
+}
+
+.dialogue-role {
+  padding: 2px 7px;
+  background: var(--bw-red-dark);
+  border: 2px solid var(--bw-amber);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--bw-cream);
+  text-shadow: 1px 1px 0 #000;
+}
+
+.dialogue-text {
+  margin: 0;
+  min-height: 56px;
+  font-family: var(--bw-font-pixel);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0.3px;
+  color: #fff6e6;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.dialogue-choices {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.choice-btn {
+  text-align: left;
+  cursor: pointer;
+  padding: 7px 12px;
+  background: #1a0f0c;
+  border: 2px solid #8a5628;
+  color: var(--bw-cream);
+  font-family: var(--bw-font-pixel);
+  font-size: 16px;
+  font-weight: 600;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.choice-btn.selected,
+.choice-btn:hover {
+  background: #3d2115;
+  border-color: var(--bw-gold-bright);
+  color: var(--bw-gold-bright);
+}
+
+.choice-btn.selected::before {
+  content: "❤ ";
+  color: #ff4a4a;
+}
+
+.choice-btn small {
+  display: block;
+  font-size: 12px;
+  color: var(--bw-cream-muted);
+}
+
+.dialogue-footer {
+  margin-top: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dialogue-counter {
+  font-size: 14px;
+  color: var(--bw-cream-muted);
+  text-shadow: 1px 1px 0 #000;
+}
+
+.dialogue-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* ===== Модальные окна (персонажи / серии) ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 5, 4, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 60;
+}
+
+.modal-box {
+  width: min(760px, 100%);
+  max-height: 86vh;
+  overflow-y: auto;
+  background: #120907;
+  border: 4px solid var(--bw-cream);
+  box-shadow: 0 8px 0 #000;
+  padding: 14px 16px;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 3px solid #6b3d24;
+  margin-bottom: 12px;
+}
+
+.modal-title {
+  font-family: var(--bw-font-title);
+  font-size: 11px;
+  color: var(--bw-gold-bright);
+  text-shadow: 2px 2px 0 #000;
+}
+
+.picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.picker-card {
+  cursor: pointer;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 9px;
+  background: #21120d;
+  border: 3px solid #784828;
+  text-align: left;
+  color: var(--bw-cream);
+  font-family: var(--bw-font-pixel);
+  box-shadow: 0 3px 0 #000;
+}
+
+.picker-card:hover,
+.picker-card.active {
+  background: #381e14;
+  border-color: var(--bw-gold-bright);
+}
+
+.picker-card canvas {
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+  border: 2px solid var(--bw-amber);
+  background: #170d0a;
+  flex-shrink: 0;
+}
+
+.picker-card__name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--bw-gold-bright);
+  text-shadow: 1px 1px 0 #000;
+}
+
+.picker-card__sub {
+  font-size: 12px;
+  color: var(--bw-cream-muted);
+}
+
+/* ===== Кнопки ===== */
+.pixel-btn {
+  appearance: none;
+  cursor: pointer;
+  font-family: var(--bw-font-pixel);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 6px 12px;
+  color: #1c0d07;
+  background: var(--bw-gold);
+  border: 2px solid #fff0be;
+  box-shadow: 0 3px 0 #4d290c;
+  text-shadow: none;
+}
+
+.pixel-btn:hover {
+  background: var(--bw-gold-bright);
+}
+
+.pixel-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #4d290c;
+}
+
+.pixel-btn--muted {
+  color: var(--bw-cream);
+  background: #3b2015;
+  border-color: #b88242;
+  box-shadow: 0 3px 0 #0d0604;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.pixel-btn--muted:hover {
+  background: #522d1e;
+}
+
+.pixel-btn--xs {
+  padding: 3px 7px;
+  font-size: 12px;
+}
+
+@media (max-width: 720px) {
+  .chat-panel {
+    width: 210px;
+    bottom: 62px;
+  }
+  .dialogue-box {
+    flex-direction: column;
+  }
+  .dialogue-text {
+    font-size: 16px;
+  }
+  #controls-bar {
+    font-size: 12px;
+    white-space: normal;
+    text-align: center;
+    max-width: calc(100vw - 16px);
+  }
+}
+
+================================================================================================
+FILE: index.html
+================================================================================================
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BIZARRE WORLD</title>
+  <!-- Чёткие пиксельные шрифты с полной поддержкой кириллицы -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Press+Start+2P&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/ui.css" />
+</head>
+<body>
+  <div id="game-stage">
+    <canvas id="game-canvas" aria-label="Игровой экран BIZARRE WORLD"></canvas>
+
+    <!-- Верхний HUD -->
+    <div id="hud" aria-live="polite">
+      <div class="hud-panel hud-player">
+        <div class="portrait-frame portrait-frame--sm">
+          <canvas id="hud-portrait" width="32" height="32"></canvas>
+        </div>
+        <div class="hud-player__meta">
+          <div id="hud-player-name" class="hud-player__name">Джотаро Куджо</div>
+          <div id="hud-room-sub" class="hud-player__sub">Зал Заката · Лобби</div>
+        </div>
+      </div>
+
+      <div class="hud-panel hud-lobby">
+        <div class="hud-lobby__title">BIZARRE WORLD</div>
+        <div id="hud-lobby-status" class="hud-lobby__status">
+          <span class="status-dot" aria-hidden="true"></span>
+          Лобби: 1 / 12 · локально
+        </div>
+        <div class="hud-quick-actions">
+          <button type="button" id="btn-music" class="pixel-btn pixel-btn--xs" title="Музыка вкл/выкл">♪ ВКЛ</button>
+          <button type="button" id="btn-track" class="pixel-btn pixel-btn--xs pixel-btn--muted" title="Следующий трек">⏭ ТРЕК</button>
+          <span id="hud-music-title" class="hud-music-title">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Компактный чат лобби (подключается к реальному серверу Node.js) -->
+    <div id="chat-panel" class="chat-panel">
+      <div class="chat-header">
+        <span>ЧАТ ЛОББИ</span>
+        <button type="button" id="chat-toggle" class="pixel-btn pixel-btn--xs pixel-btn--muted">−</button>
+      </div>
+      <div id="chat-log" class="chat-log"></div>
+      <form id="chat-form" class="chat-form" autocomplete="off">
+        <input id="chat-input" type="text" maxlength="100" placeholder="Сообщение..." />
+        <button type="submit" class="pixel-btn pixel-btn--xs">↵</button>
+      </form>
+    </div>
+
+    <!-- Нижняя строка управления -->
+    <div id="controls-bar">
+      <span class="key-hint"><kbd>WASD</kbd>/<kbd>↑↓←→</kbd> Ходить</span>
+      <span class="key-sep">·</span>
+      <span class="key-hint"><kbd>E</kbd>/<kbd>Пробел</kbd> Действие</span>
+      <span class="key-sep">·</span>
+      <span class="key-hint"><kbd>Esc</kbd> Закрыть</span>
+    </div>
+
+    <!-- Окно диалога в стиле Undertale с развилками -->
+    <div id="dialogue-overlay" class="dialogue-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="dialogue-speaker">
+      <div class="dialogue-box" id="dialogue-box">
+        <div class="portrait-frame portrait-frame--lg">
+          <canvas id="dialogue-portrait" width="32" height="32"></canvas>
+        </div>
+        <div class="dialogue-body">
+          <div class="dialogue-header">
+            <span id="dialogue-speaker" class="dialogue-speaker"></span>
+            <span id="dialogue-role" class="dialogue-role"></span>
+          </div>
+          <p id="dialogue-text" class="dialogue-text"></p>
+          <div id="dialogue-choices" class="dialogue-choices hidden"></div>
+          <div class="dialogue-footer">
+            <span id="dialogue-counter" class="dialogue-counter"></span>
+            <div class="dialogue-actions">
+              <button type="button" id="dialogue-close-btn" class="pixel-btn pixel-btn--muted">Закрыть [Esc]</button>
+              <button type="button" id="dialogue-next-btn" class="pixel-btn">Далее [E] ▼</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Универсальное модальное окно (выбор героя в комнате / выбор серии 1–5) -->
+    <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+      <div class="modal-box">
+        <div class="modal-header">
+          <span id="modal-title" class="modal-title"></span>
+          <button type="button" id="modal-close-btn" class="pixel-btn pixel-btn--xs pixel-btn--muted">✕ [Esc]</button>
+        </div>
+        <div id="modal-body" class="modal-body"></div>
+      </div>
+    </div>
+
+    <div id="error-overlay" class="error-overlay hidden" role="alert"></div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/sprites/palette.js"></script>
+  <script src="js/sprites/characters.js"></script>
+  <script src="js/sprites/environment.js"></script>
+  <script src="js/world/map.js"></script>
+  <script src="js/world/npcs.js"></script>
+  <script src="js/world/story.js"></script>
+  <script src="js/entities/player.js"></script>
+  <script src="js/systems/input.js"></script>
+  <script src="js/systems/audio.js"></script>
+  <script src="js/systems/network.js"></script>
+  <script src="js/systems/dialogue.js"></script>
+  <script src="js/systems/camera.js"></script>
+  <script src="js/scenes/battle.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
+
+================================================================================================
+FILE: js/config.js
+================================================================================================
+(function () {
+  "use strict";
+
+  window.BW = window.BW || {};
+
+  const CHARACTER_META = {
+    jotaro: {
+      id: "jotaro",
+      name: "Джотаро Куджо",
+      shortName: "Джотаро",
+      standName: "Star Platinum",
+      role: "Ближний бой · Ора",
+      voicePitch: 135,
+      voiceWave: "square",
+      color: "#3f3863",
+      accent: "#ffd45e",
+      standColor: "#7e57c2",
+      specialName: "Ора-Барраж",
+      superName: "Звёздный Пролом",
+      projType: "star_wave",
+      stats: { hp: 120, speed: 128, power: 14, range: 36 },
+      roomTheme: {
+        label: "Морская каюта Джотаро",
+        wallMain: "#4d506b",
+        wallTrim: "#b5954b",
+        floorA: "#3e374a",
+        floorB: "#332d3d",
+        rugMain: "#2b325c",
+        rugTrim: "#f2c65e",
+        glowColor: "140, 170, 255",
+        leftProp: "marineDesk",
+        rightProp: "globeStand",
+      },
+    },
+    joseph: {
+      id: "joseph",
+      name: "Джозеф Джостар",
+      shortName: "Джозеф",
+      standName: "Hermit Purple",
+      role: "Средняя дистанция",
+      voicePitch: 175,
+      voiceWave: "sawtooth",
+      color: "#b88951",
+      accent: "#b8443d",
+      standColor: "#b652d6",
+      specialName: "Хлыст Хамона",
+      superName: "Овердрайв!",
+      projType: "vine",
+      stats: { hp: 112, speed: 124, power: 12, range: 46 },
+      roomTheme: {
+        label: "Сафари-номер Джозефа",
+        wallMain: "#b58450",
+        wallTrim: "#6b3f1e",
+        floorA: "#7d512e",
+        floorB: "#6e4626",
+        rugMain: "#8c3728",
+        rugTrim: "#f0c869",
+        glowColor: "255, 196, 98",
+        leftProp: "cameraTable",
+        rightProp: "globeStand",
+      },
+    },
+    avdol: {
+      id: "avdol",
+      name: "Мухаммед Абдул",
+      shortName: "Абдул",
+      standName: "Magician's Red",
+      role: "Огненные снаряды",
+      voicePitch: 150,
+      voiceWave: "triangle",
+      color: "#b5362f",
+      accent: "#ffae36",
+      standColor: "#ff6624",
+      specialName: "Кроссфайер Харрикейн",
+      superName: "Анк Пламени",
+      projType: "fire_ankh",
+      stats: { hp: 116, speed: 120, power: 13, range: 42 },
+      roomTheme: {
+        label: "Шатер-очаг Абдула",
+        wallMain: "#a34729",
+        wallTrim: "#f0b23c",
+        floorA: "#6e2e1d",
+        floorB: "#5e2517",
+        rugMain: "#b52a24",
+        rugTrim: "#ffd059",
+        glowColor: "255, 140, 48",
+        leftProp: "tarotTable",
+        rightProp: "candelabra",
+      },
+    },
+    kakyoin: {
+      id: "kakyoin",
+      name: "Нориаки Какёин",
+      shortName: "Какёин",
+      standName: "Hierophant Green",
+      role: "Зонинг · Изумруды",
+      voicePitch: 210,
+      voiceWave: "sine",
+      color: "#3d7a55",
+      accent: "#e8544c",
+      standColor: "#42e385",
+      specialName: "Изумрудный Всплеск",
+      superName: "20-метровый Барьер",
+      projType: "emerald",
+      stats: { hp: 105, speed: 128, power: 11, range: 48 },
+      roomTheme: {
+        label: "Ателье Какёина",
+        wallMain: "#5e7d5f",
+        wallTrim: "#d9b355",
+        floorA: "#495e43",
+        floorB: "#3e5239",
+        rugMain: "#2b6346",
+        rugTrim: "#f07167",
+        glowColor: "130, 235, 165",
+        leftProp: "easel",
+        rightProp: "cherryTable",
+      },
+    },
+    polnareff: {
+      id: "polnareff",
+      name: "Жан Пьер Польнарефф",
+      shortName: "Польнарефф",
+      standName: "Silver Chariot",
+      role: "Скорость · Рапира",
+      voicePitch: 225,
+      voiceWave: "square",
+      color: "#4a6d9c",
+      accent: "#edf2ff",
+      standColor: "#c8dcff",
+      specialName: "Шквал Выпадов",
+      superName: "Падающая Звезда",
+      projType: "rapier",
+      stats: { hp: 108, speed: 146, power: 12, range: 44 },
+      roomTheme: {
+        label: "Фехтовальный зал Польнареффа",
+        wallMain: "#5d6f8c",
+        wallTrim: "#e0d4be",
+        floorA: "#4c5469",
+        floorB: "#42495c",
+        rugMain: "#2d4c85",
+        rugTrim: "#f5efe6",
+        glowColor: "180, 210, 255",
+        leftProp: "fencingRack",
+        rightProp: "candelabra",
+      },
+    },
+    iggy: {
+      id: "iggy",
+      name: "Игги",
+      shortName: "Игги",
+      standName: "The Fool",
+      role: "Юркость · Песок",
+      voicePitch: 290,
+      voiceWave: "sawtooth",
+      color: "#c9a363",
+      accent: "#362b26",
+      standColor: "#e6b868",
+      specialName: "Песчаная Волна",
+      superName: "Буря Пустыни",
+      projType: "sand",
+      stats: { hp: 96, speed: 154, power: 10, range: 34 },
+      roomTheme: {
+        label: "Песчаная бухта Игги",
+        wallMain: "#c49456",
+        wallTrim: "#614122",
+        floorA: "#a37b46",
+        floorB: "#916b3b",
+        rugMain: "#c26c2f",
+        rugTrim: "#ffe49c",
+        glowColor: "255, 210, 120",
+        leftProp: "sandCushion",
+        rightProp: "globeStand",
+      },
+    },
+    dio: {
+      id: "dio",
+      name: "DIO",
+      shortName: "DIO",
+      standName: "The World",
+      role: "Ножи · Комбо",
+      voicePitch: 108,
+      voiceWave: "sawtooth",
+      color: "#d49b24",
+      accent: "#4e9e4c",
+      standColor: "#ffcf33",
+      specialName: "Веер Ножей",
+      superName: "МУДА-Шквал!",
+      projType: "knife",
+      stats: { hp: 124, speed: 134, power: 15, range: 40 },
+      roomTheme: {
+        label: "Особняк DIO",
+        wallMain: "#4d2324",
+        wallTrim: "#f5c654",
+        floorA: "#361918",
+        floorB: "#2b1312",
+        rugMain: "#75171d",
+        rugTrim: "#ffd65c",
+        glowColor: "255, 190, 68",
+        leftProp: "candelabra",
+        rightProp: "displayCase",
+      },
+    },
+  };
+
+  window.BW.Config = {
+    TILE_SIZE: 32,
+    MAP_COLS: 24,
+    MAP_ROWS: 16,
+    get WORLD_W() {
+      return this.TILE_SIZE * this.MAP_COLS;
+    },
+    get WORLD_H() {
+      return this.TILE_SIZE * this.MAP_ROWS;
+    },
+
+    LOBBY_NAME: "Зал Заката",
+    MAX_LOBBY_PLAYERS: 12,
+    MAX_STORY_PARTY: 6,
+    NETWORK_URL: "ws://localhost:3001",
+
+    CHARACTER_ORDER: ["jotaro", "joseph", "avdol", "kakyoin", "polnareff", "iggy", "dio"],
+    CHARACTER_META,
+
+    PLAYER: {
+      SPAWN_X: 384,
+      SPAWN_Y: 396,
+      SPEED: 118,
+      HALF_W: 7,
+      HALF_H: 4,
+      INTERACT_RANGE: 54,
+    },
+
+    CAMERA: {
+      SMOOTH: 10,
+      TARGET_VIEW_W: 420,
+      TARGET_VIEW_H: 260,
+      MIN_ZOOM: 1,
+      MAX_ZOOM: 3,
+    },
+
+    DIALOGUE: {
+      CHARS_PER_SEC: 42,
+    },
+
+    PALETTE: {
+      outline: "#1c1110",
+      espresso: "#261510",
+      walnut: "#432518",
+      woodMid: "#6c3c22",
+      woodLight: "#94572f",
+      woodHighlight: "#b8743e",
+      amberDark: "#9c4b14",
+      amber: "#d97a20",
+      orange: "#ee8829",
+      goldDark: "#a66c14",
+      gold: "#e8b43c",
+      goldBright: "#ffe184",
+      crimsonDark: "#691c22",
+      crimson: "#a82d35",
+      crimsonLight: "#d44b48",
+      creamDark: "#b89b72",
+      creamMid: "#dec499",
+      cream: "#f8e7c5",
+      creamBright: "#fff5e0",
+      waterDeep: "#2c6473",
+      waterMid: "#4d919c",
+      waterLight: "#87c4c4",
+      leafDark: "#314d24",
+      leafMid: "#4f7a31",
+      leafLight: "#7fa642",
+      leafWarm: "#b5c452",
+    },
+  };
+})();
+
+================================================================================================
+FILE: js/entities/player.js
+================================================================================================
+(function () {
+  "use strict";
+
+  window.BW = window.BW || {};
+  const C = window.BW.Config;
+
+  function rectsOverlap(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+
+  function createPlayer() {
+    return {
+      id: "player_jotaro",
+      name: "Джотаро Куджо",
+      spriteKey: "jotaro",
+      x: C.PLAYER.SPAWN_X,
+      y: C.PLAYER.SPAWN_Y,
+      facing: "up",
+      moving: false,
+      animTime: 0,
+      stepTimer: 0,
+    };
+  }
+
+  function buildPlayerBox(x, y) {
+    return {
+      x: x - C.PLAYER.HALF_W,
+      y: y - C.PLAYER.HALF_H,
+      w: C.PLAYER.HALF_W * 2,
+      h: C.PLAYER.HALF_H * 2,
+    };
+  }
+
+  function updatePlayer(player, dt, moveVec, colliders, bounds, spawnDust) {
+    const len = Math.hypot(moveVec.x, moveVec.y);
+    if (len < 0.01) {
+      player.moving = false;
+      player.animTime += dt;
+      player.stepTimer = 0;
+      return;
+    }
+
+    const dx = (moveVec.x / len) * C.PLAYER.SPEED * dt;
+    const dy = (moveVec.y / len) * C.PLAYER.SPEED * dt;
+
+    if (Math.abs(moveVec.x) > Math.abs(moveVec.y)) {
+      player.facing = moveVec.x > 0 ? "right" : "left";
+    } else {
+      player.facing = moveVec.y > 0 ? "down" : "up";
+    }
+
+    // Раздельное скольжение по X и Y, чтобы не цепляться за углы мебели
+    let nextX = Math.max(
+      bounds.minX + C.PLAYER.HALF_W,
+      Math.min(bounds.maxX - C.PLAYER.HALF_W, player.x + dx)
+    );
+    const boxX = buildPlayerBox(nextX, player.y);
+    if (colliders.some((c) => rectsOverlap(boxX, c))) {
+      nextX = player.x;
+    }
+    player.x = nextX;
+
+    let nextY = Math.max(
+      bounds.minY + C.PLAYER.HALF_H,
+      Math.min(bounds.maxY - C.PLAYER.HALF_H, player.y + dy)
+    );
+    const boxY = buildPlayerBox(player.x, nextY);
+    if (colliders.some((c) => rectsOverlap(boxY, c))) {
+      nextY = player.y;
+    }
+    player.y = nextY;
+
+    player.moving = true;
+    player.animTime += dt;
+    player.stepTimer += dt;
+    if (player.stepTimer >= 0.23) {
+      player.stepTimer = 0;
+      if (spawnDust) {
+        spawnDust(player.x, player.y - 1);
+      }
+    }
+  }
+
+  function getWalkFrame(entity) {
+    if (!entity.moving) return 0;
+    const cycle = [0, 1, 0, 2];
+    const idx = Math.floor(entity.animTime * 7.5) % cycle.length;
+    return cycle[idx];
+  }
+
+  window.BW.Player = {
+    create: createPlayer,
+    update: updatePlayer,
+    getWalkFrame,
+  };
+})();
+
+
+================================================================================================
+FILE: js/main.js
+================================================================================================
+(function () {
+  "use strict";
+
+  const SAVE_KEY = "bizarre_world_save_v2";
+  function loadSave() {
+    try { return JSON.parse(localStorage.getItem(SAVE_KEY) || "{}"); } catch (_e) { return {}; }
+  }
+  function persistSave(data) {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch (_e) {}
+  }
+
+  function showError(msg) {
+    const el = document.getElementById("error-overlay");
+    if (el) { el.textContent = msg; el.classList.remove("hidden"); }
+  }
+
+  function boot() {
+    try {
+      const C = window.BW.Config;
+      const canvas = document.getElementById("game-canvas");
+      const hudPortrait = document.getElementById("hud-portrait");
+      const hudName = document.getElementById("hud-player-name");
+      const hudSub = document.getElementById("hud-room-sub");
+      const hudStatus = document.getElementById("hud-lobby-status");
+      const hudMusic = document.getElementById("hud-music-title");
+      const btnMusic = document.getElementById("btn-music");
+      const btnTrack = document.getElementById("btn-track");
+      const chatPanel = document.getElementById("chat-panel");
+      const chatToggle = document.getElementById("chat-toggle");
+      const chatLog = document.getElementById("chat-log");
+      const chatForm = document.getElementById("chat-form");
+      const chatInput = document.getElementById("chat-input");
+      const modalOverlay = document.getElementById("modal-overlay");
+      const modalTitle = document.getElementById("modal-title");
+      const modalBody = document.getElementById("modal-body");
+      const modalCloseBtn = document.getElementById("modal-close-btn");
+
+      const save = loadSave();
+      let selectedChar = C.CHARACTER_META[save.charId] ? save.charId : "jotaro";
+      const completedEps = new Set(save.completedEps || []);
+      const routeFlags = save.routeFlags || {};
+
+      const charSprites = window.BW.CharacterSprites.build();
+      const envSprites = window.BW.EnvSprites.build();
+      const audio = window.BW.Audio.create();
+      const network = window.BW.Network.create(C.NETWORK_URL);
+      const input = window.BW.Input.create();
+      const renderer = window.BW.Renderer.create(canvas, envSprites, charSprites);
+      const battle = window.BW.Battle.create(charSprites, audio);
+
+      const dialogue = window.BW.Dialogue.create(function (key) {
+        if (charSprites[key]) return charSprites[key].portrait;
+        if (envSprites.icons[key]) return envSprites.icons[key];
+        return null;
+      }, audio);
+
+      const player = window.BW.Player.create();
+      player.spriteKey = selectedChar;
+      const lobbyNpcs = window.BW.Npcs.createLobbyNpcs();
+      let currentScene = "lobby"; // "lobby" | "personal_room" | "battle"
+      let activeMap = window.BW.LobbyMap.LOBBY;
+      let camera = window.BW.Camera.create(activeMap.width, activeMap.height);
+
+      function isInputFocused() {
+        const el = document.activeElement;
+        return el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA");
+      }
+
+      function updateHud() {
+        const meta = C.CHARACTER_META[selectedChar];
+        const ctx = hudPortrait.getContext("2d");
+        ctx.imageSmoothingEnabled = false;
+        ctx.clearRect(0, 0, 32, 32);
+        ctx.drawImage(charSprites[selectedChar].portrait, 0, 0, 32, 32);
+        hudName.textContent = meta.name;
+        hudSub.textContent = currentScene === "personal_room"
+          ? meta.roomTheme.label
+          : currentScene === "battle" ? "Арена · HFTF Поединок" : "Зал Заката · Лобби";
+
+        hudStatus.textContent = "";
+        const dot = document.createElement("span");
+        dot.className = "status-dot" + (network.isConnected() ? " online" : "");
+        dot.setAttribute("aria-hidden", "true");
+        hudStatus.appendChild(dot);
+        hudStatus.appendChild(document.createTextNode(network.getStatusText()));
+
+        const ti = audio.getTrackInfo();
+        hudMusic.textContent = ti.title + " · " + ti.section;
+        btnMusic.textContent = audio.isMuted() ? "♪ ВЫКЛ" : "♪ ВКЛ";
+      }
+
+      function appendChat(msg) {
+        const row = document.createElement("div");
+        row.className = "chat-msg" + (msg.system ? " chat-msg--system" : "");
+        if (msg.system) {
+          row.textContent = "* " + msg.text;
+        } else {
+          const name = document.createElement("span");
+          name.className = "chat-msg__name";
+          name.textContent = msg.name + ": ";
+          row.appendChild(name);
+          row.appendChild(document.createTextNode(msg.text));
+        }
+        chatLog.appendChild(row);
+        chatLog.scrollTop = chatLog.scrollHeight;
+      }
+
+      network.onChat(appendChat);
+      network.onPlayerCount(updateHud);
+      network.connect();
+      appendChat({
+        system: true,
+        text: "Локальный режим активен. Чтобы включить онлайн на 12 игроков, запустите server/server.js.",
+      });
+
+      chatToggle.addEventListener("click", function () {
+        chatPanel.classList.toggle("collapsed");
+        chatToggle.textContent = chatPanel.classList.contains("collapsed") ? "+" : "−";
+      });
+      chatForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        audio.unlock();
+        if (chatInput.value.trim()) network.sendChat(chatInput.value);
+        chatInput.value = "";
+        chatInput.blur();
+      });
+      btnMusic.addEventListener("click", function () { audio.toggleMute(); updateHud(); });
+      btnTrack.addEventListener("click", function () { audio.nextTrack(); updateHud(); });
+
+      window.addEventListener("pointerdown", function () { audio.unlock(); }, { once: true });
+      window.addEventListener("keydown", function (e) {
+        audio.unlock();
+        if (dialogue.isOpen() && !isInputFocused()) {
+          if (e.code === "ArrowUp" || e.code === "KeyW") dialogue.moveChoice(-1);
+          if (e.code === "ArrowDown" || e.code === "KeyS") dialogue.moveChoice(1);
+        }
+      });
+
+      function openModal(title, builder) {
+        modalTitle.textContent = title;
+        modalBody.innerHTML = "";
+        builder(modalBody);
+        modalOverlay.classList.remove("hidden");
+        audio.playSfx("select");
+      }
+      function closeModal() { modalOverlay.classList.add("hidden"); }
+      modalCloseBtn.addEventListener("click", closeModal);
+      modalOverlay.addEventListener("click", function (e) {
+        if (e.target === modalOverlay) closeModal();
+      });
+
+      function makeCardInfo(titleText, subText) {
+        const info = document.createElement("div");
+        const title = document.createElement("div");
+        title.className = "picker-card__name";
+        title.textContent = titleText;
+        const sub = document.createElement("div");
+        sub.className = "picker-card__sub";
+        sub.textContent = subText;
+        info.appendChild(title);
+        info.appendChild(sub);
+        return info;
+      }
+
+      function openCharacterPicker() {
+        openModal("ВЫБОР ГЕРОЯ (ЧАСТЬ 3)", function (body) {
+          const grid = document.createElement("div");
+          grid.className = "picker-grid";
+          for (const id of C.CHARACTER_ORDER) {
+            const meta = C.CHARACTER_META[id];
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "picker-card" + (id === selectedChar ? " active" : "");
+            const c = document.createElement("canvas");
+            c.width = 32;
+            c.height = 32;
+            const cctx = c.getContext("2d");
+            cctx.imageSmoothingEnabled = false;
+            cctx.drawImage(charSprites[id].portrait, 0, 0);
+            card.appendChild(c);
+            card.appendChild(makeCardInfo(meta.name, meta.standName + " · " + meta.role));
+            card.addEventListener("click", function () {
+              selectedChar = id;
+              player.spriteKey = id;
+              persistSave({ charId: selectedChar, completedEps: Array.from(completedEps), routeFlags: routeFlags });
+              audio.playSfx("confirm");
+              if (currentScene === "personal_room") enterPersonalRoom();
+              closeModal();
+              updateHud();
+            });
+            grid.appendChild(card);
+          }
+          body.appendChild(grid);
+        });
+      }
+
+      function openArenaPicker() {
+        openModal("АРЕНА HFTF · ВЫБЕРИ ПРОТИВНИКА", function (body) {
+          const grid = document.createElement("div");
+          grid.className = "picker-grid";
+          for (const id of C.CHARACTER_ORDER) {
+            const meta = C.CHARACTER_META[id];
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "picker-card";
+            const c = document.createElement("canvas");
+            c.width = 32;
+            c.height = 32;
+            const cctx = c.getContext("2d");
+            cctx.imageSmoothingEnabled = false;
+            cctx.drawImage(charSprites[id].portrait, 0, 0);
+            card.appendChild(c);
+            card.appendChild(makeCardInfo("vs " + meta.shortName, meta.standName));
+            card.addEventListener("click", function () {
+              closeModal();
+              startBattle(
+                { arena: "lobby_pvp", playerId: selectedChar, enemyId: id, enemyName: meta.name, banner: "ДУЭЛЬ!" },
+                function () { enterLobby(); }
+              );
+            });
+            grid.appendChild(card);
+          }
+          body.appendChild(grid);
+        });
+      }
+
+      function openStoryPicker() {
+        openModal("СЮЖЕТ · ЧАСТЬ 3 (СЕРИИ 1–5)", function (body) {
+          const grid = document.createElement("div");
+          grid.className = "picker-grid";
+          for (const ep of window.BW.Story.EPISODES) {
+            const done = completedEps.has(ep.id);
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "picker-card" + (done ? " active" : "");
+            card.appendChild(
+              makeCardInfo(
+                "Серия " + ep.num + ": " + ep.title,
+                ep.subtitle + (done ? " · ★ ПРОЙДЕНО" : "")
+              )
+            );
+            card.addEventListener("click", function () {
+              closeModal();
+              playEpisode(ep);
+            });
+            grid.appendChild(card);
+          }
+          body.appendChild(grid);
+        });
+      }
+
+      function playDialogueSequence(seq, afterAll) {
+        let i = 0;
+        function step() {
+          if (i >= seq.length) {
+            if (afterAll) afterAll();
+            return;
+          }
+          const item = seq[i++];
+          dialogue.open({
+            speaker: item.speaker,
+            role: item.role || "",
+            portraitKey: item.portrait,
+            voicePitch: item.pitch,
+            voiceWave: item.wave,
+            lines: item.lines,
+            onClose: step,
+          });
+        }
+        step();
+      }
+
+      function playEpisode(ep) {
+        audio.setMusicMode("story");
+        updateHud();
+        playDialogueSequence(ep.intro, function () {
+          dialogue.open({
+            speaker: ep.branch.speaker,
+            role: ep.branch.role,
+            portraitKey: ep.branch.portrait,
+            voicePitch: ep.branch.pitch,
+            voiceWave: ep.branch.wave,
+            lines: ep.branch.lines,
+            choices: ep.branch.choices.map(function (ch) {
+              return {
+                label: ch.label,
+                hint: ch.hint,
+                onSelect: function () {
+                  routeFlags[ep.id] = ch.route;
+                  playDialogueSequence(ch.reply, function () {
+                    startBattle({
+                      arena: ep.arena,
+                      playerId: selectedChar,
+                      enemyId: ep.enemyId,
+                      enemyHp: ep.enemyHp,
+                      enemyName: ep.enemyName,
+                      bonusDamage: ch.bonusDamage || 0,
+                      bonusHp: ch.bonusHp || 0,
+                      startMeter: ch.startMeter || 25,
+                      banner: "СЕРИЯ " + ep.num + ": В БОЙ!",
+                    }, function (result) {
+                      if (result === "win") {
+                        completedEps.add(ep.id);
+                        persistSave({
+                          charId: selectedChar,
+                          completedEps: Array.from(completedEps),
+                          routeFlags: routeFlags,
+                        });
+                      }
+                      enterLobby();
+                      dialogue.open({
+                        speaker: result === "win" ? "Победа!" : "Поражение",
+                        role: "Серия " + ep.num,
+                        portraitKey: result === "win" ? selectedChar : "door_story",
+                        lines: result === "win" ? ep.outro.win : ep.outro.lose,
+                      });
+                    });
+                  });
+                },
+              };
+            }),
+          });
+        });
+      }
+
+      function startBattle(opts, done) {
+        currentScene = "battle";
+        chatPanel.classList.add("hidden");
+        updateHud();
+        battle.start(opts, function (res) {
+          chatPanel.classList.remove("hidden");
+          if (done) done(res);
+        });
+      }
+
+      function enterLobby() {
+        currentScene = "lobby";
+        activeMap = window.BW.LobbyMap.LOBBY;
+        camera = window.BW.Camera.create(activeMap.width, activeMap.height);
+        camera.resize(canvas);
+        player.x = C.PLAYER.SPAWN_X;
+        player.y = C.PLAYER.SPAWN_Y;
+        player.facing = "up";
+        camera.snapTo(player.x, player.y);
+        audio.setMusicMode("lobby");
+        audio.playSfx("door");
+        updateHud();
+      }
+
+      function enterPersonalRoom() {
+        currentScene = "personal_room";
+        activeMap = window.BW.LobbyMap.buildPersonalRoom(selectedChar);
+        camera = window.BW.Camera.create(activeMap.width, activeMap.height);
+        camera.resize(canvas);
+        player.x = 256;
+        player.y = 286;
+        player.facing = "up";
+        camera.snapTo(player.x, player.y);
+        audio.playSfx("door");
+        updateHud();
+      }
+
+      const particles = [];
+      let pTimer = 0;
+      for (let i = 0; i < 20; i++) {
+        particles.push({
+          kind: "mote", x: 60 + Math.random() * 620, y: 80 + Math.random() * 340,
+          vx: (Math.random() - 0.5) * 6, vy: -4 - Math.random() * 5,
+          life: Math.random() * 5, maxLife: 5 + Math.random() * 3,
+          size: Math.random() > 0.6 ? 2 : 1, color: "#ffe494", alpha: 0.4,
+        });
+      }
+      function spawnDust(x, y) {
+        particles.push({ kind: "dust", x: x, y: y, vx: (Math.random() - 0.5) * 14, vy: -7, life: 0, maxLife: 0.32, size: 2, color: "#ebd2a8", alpha: 0.65 });
+        audio.playSfx("step");
+      }
+
+      function updateParticles(dt) {
+        pTimer += dt;
+        if (pTimer >= 0.09) {
+          pTimer = 0;
+          if (currentScene === "lobby") {
+            const side = Math.random() > 0.5 ? 1 : -1;
+            particles.push({ kind: "water", x: 384 + side * 4, y: 220, vx: side * 18, vy: -24, gravity: 78, life: 0, maxLife: 0.55, size: 1, color: "#c9f2ee", alpha: 0.85 });
+            particles.push({ kind: "ember", x: 48 + (Math.random() - 0.5) * 10, y: 214, vx: (Math.random() - 0.5) * 8, vy: -22, life: 0, maxLife: 0.6, size: 1, color: "#ffab38", alpha: 0.9 });
+          }
+        }
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life += dt;
+          if (p.life >= p.maxLife) {
+            if (p.kind === "mote") { p.life = 0; p.y = 390; p.x = 60 + Math.random() * (activeMap.width - 120); }
+            else particles.splice(i, 1);
+            continue;
+          }
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          if (p.gravity) p.vy += p.gravity * dt;
+          p.alpha = p.kind === "mote" ? Math.sin((p.life / p.maxLife) * Math.PI) * 0.5 : (1 - p.life / p.maxLife) * 0.85;
+        }
+      }
+
+      function findNearest() {
+        let best = null;
+        let bestDist = Infinity;
+        const npcs = currentScene === "lobby" ? lobbyNpcs : [];
+        for (const n of npcs) {
+          const d = Math.hypot(player.x - n.x, player.y - n.y);
+          if (d <= n.interactRadius && d < bestDist) {
+            bestDist = d;
+            best = { type: "npc", entity: n, label: n.name.split(" ")[0], promptX: n.x, promptY: n.y - 36 };
+          }
+        }
+        if (currentScene === "lobby") {
+          for (const dr of activeMap.doors) {
+            const d = Math.hypot(player.x - dr.interactX, player.y - dr.interactY);
+            if (d <= 48 && d < bestDist) {
+              bestDist = d;
+              best = { type: "door", entity: dr, label: dr.title, promptX: dr.interactX, promptY: 66 };
+            }
+          }
+        }
+        for (const obj of activeMap.interactables) {
+          const d = Math.hypot(player.x - obj.x, player.y - obj.y);
+          if (d <= obj.radius && d < bestDist) {
+            bestDist = d;
+            best = { type: "obj", entity: obj, label: obj.title, promptX: obj.x, promptY: obj.promptY || obj.y - 24 };
+          }
+        }
+        return best;
+      }
+
+      function handleInteract(target) {
+        if (!target) return;
+        const e = target.entity;
+        if (target.type === "npc") {
+          e.facing = Math.abs(player.x - e.x) > Math.abs(player.y - e.y)
+            ? (player.x >= e.x ? "right" : "left")
+            : (player.y >= e.y ? "down" : "up");
+          const meta = C.CHARACTER_META[e.spriteKey] || { voicePitch: 175, voiceWave: "square" };
+          dialogue.open({
+            speaker: e.name,
+            role: e.role,
+            portraitKey: e.spriteKey,
+            voicePitch: meta.voicePitch,
+            voiceWave: meta.voiceWave,
+            lines: e.getDialogue(e),
+            onClose: function () { e.facing = e.defaultFacing; },
+          });
+        } else if (target.type === "door") {
+          if (e.action === "story") openStoryPicker();
+          else if (e.action === "arena") openArenaPicker();
+          else if (e.action === "personal") enterPersonalRoom();
+          else dialogue.open({ speaker: e.title, role: e.role, portraitKey: e.icon, lines: e.lines });
+        } else if (e.action === "next_track") {
+          audio.nextTrack();
+          updateHud();
+          const ti = audio.getTrackInfo();
+          appendChat({ system: true, text: "Граммофон переключён: «" + ti.title + "» (" + ti.section + ")." });
+        } else if (e.action === "pick_char") {
+          openCharacterPicker();
+        } else if (e.action === "exit_lobby") {
+          enterLobby();
+        } else {
+          dialogue.open({ speaker: e.title, role: e.role, portraitKey: e.icon, lines: e.lines });
+        }
+      }
+
+      function onResize() {
+        camera.resize(canvas);
+        camera.snapTo(player.x, player.y);
+      }
+      onResize();
+      updateHud();
+      window.addEventListener("resize", onResize);
+
+      let lastTime = performance.now();
+      let elapsed = 0;
+      let hudTick = 0;
+
+      function loop(now) {
+        const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+        lastTime = now;
+        elapsed += dt;
+        hudTick += dt;
+        network.tickTimers(dt);
+        if (hudTick > 0.6) { hudTick = 0; updateHud(); }
+
+        if (currentScene === "battle") {
+          battle.update(dt);
+          battle.render(canvas);
+          requestAnimationFrame(loop);
+          return;
+        }
+
+        const modalOpen = !modalOverlay.classList.contains("hidden");
+        if (modalOpen) {
+          if (input.consumeClose()) closeModal();
+          input.consumeInteract();
+        } else if (isInputFocused()) {
+          input.consumeInteract();
+          input.consumeClose();
+          player.moving = false;
+        } else if (dialogue.isOpen()) {
+          if (input.consumeClose()) dialogue.close();
+          else if (input.consumeInteract()) dialogue.advance();
+          dialogue.update(dt);
+          player.moving = false;
+        } else {
+          input.consumeClose();
+          const colliders = activeMap.props.map(function (p) { return p.collider; }).filter(Boolean);
+          if (currentScene === "lobby") {
+            for (const n of lobbyNpcs) colliders.push({ x: n.x - 6, y: n.y - 4, w: 12, h: 7 });
+          }
+          window.BW.Player.update(player, dt, input.getMoveVector(), colliders, activeMap.bounds, spawnDust);
+          const nearest = findNearest();
+          if (input.consumeInteract() && nearest) handleInteract(nearest);
+          network.sendState({
+            name: C.CHARACTER_META[selectedChar].shortName,
+            charId: selectedChar,
+            room: currentScene === "personal_room" ? "room_" + selectedChar : "lobby",
+            x: Math.round(player.x),
+            y: Math.round(player.y),
+            facing: player.facing,
+            moving: player.moving,
+          });
+          camera.update(dt, player.x, player.y);
+          updateParticles(dt);
+          renderer.render({
+            map: activeMap,
+            isPersonal: currentScene === "personal_room",
+            camera: camera.state,
+            player: player,
+            npcs: currentScene === "lobby" ? lobbyNpcs : [],
+            remotes: currentScene === "lobby" ? network.getRemotePlayers("lobby") : [],
+            particles: particles,
+            nearestInteract: nearest,
+            time: elapsed,
+            dialogueOpen: false,
+          });
+          requestAnimationFrame(loop);
+          return;
+        }
+
+        camera.update(dt, player.x, player.y);
+        updateParticles(dt);
+        renderer.render({
+          map: activeMap,
+          isPersonal: currentScene === "personal_room",
+          camera: camera.state,
+          player: player,
+          npcs: currentScene === "lobby" ? lobbyNpcs : [],
+          remotes: currentScene === "lobby" ? network.getRemotePlayers("lobby") : [],
+          particles: particles,
+          nearestInteract: null,
+          time: elapsed,
+          dialogueOpen: true,
+        });
+        requestAnimationFrame(loop);
+      }
+
+      window.BW.getDebugState = function () {
+        return {
+          scene: currentScene,
+          charId: selectedChar,
+          completedEps: Array.from(completedEps),
+          routeFlags: routeFlags,
+          online: network.isConnected(),
+        };
+      };
+      requestAnimationFrame(loop);
+    } catch (err) {
+      console.error(err);
+      showError("Ошибка запуска BIZARRE WORLD: " + err.message);
+    }
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+
+================================================================================================
+FILE: js/renderer.js
+================================================================================================
+(function () {
+  "use strict";
+
+  window.BW = window.BW || {};
+  const C = window.BW.Config;
+  const P = C.PALETTE;
+
+  function createRenderer(canvas, envSprites, charSprites) {
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+
+    function drawCarpetRect(c) {
+      const { x, y, w, h, style, main, trim } = c;
+      if (style === "runner") {
+        ctx.fillStyle = P.goldDark; ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = P.gold; ctx.fillRect(x + 2, y, w - 4, h);
+        ctx.fillStyle = P.crimsonDark; ctx.fillRect(x + 5, y, w - 10, h);
+        ctx.fillStyle = P.crimson; ctx.fillRect(x + 7, y, w - 14, h);
+        for (let ry = y + 16; ry < y + h - 8; ry += 36) {
+          ctx.fillStyle = P.gold;
+          ctx.fillRect(x + w / 2 - 6, ry, 12, 2);
+          ctx.fillRect(x + w / 2 - 4, ry - 2, 8, 6);
+          ctx.fillStyle = P.crimsonDark;
+          ctx.fillRect(x + w / 2 - 2, ry, 4, 2);
+        }
+      } else {
+        ctx.fillStyle = trim || P.gold; ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = main || "#87252b"; ctx.fillRect(x + 4, y + 4, w - 8, h - 8);
+        ctx.strokeStyle = trim || P.goldBright;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x + 8.5, y + 8.5, w - 17, h - 17);
+      }
+    }
+
+    function drawFloor(map, isPersonal) {
+      const ts = C.TILE_SIZE;
+      const cols = Math.floor(map.width / ts);
+      const rows = Math.floor(map.height / ts);
+
+      for (let row = 2; row < rows - 1; row++) {
+        for (let col = 1; col < cols - 1; col++) {
+          const x = col * ts, y = row * ts;
+          if (isPersonal) {
+            ctx.fillStyle = (col + row) % 2 === 0 ? map.theme.floorA : map.theme.floorB;
+            ctx.fillRect(x, y, ts, ts);
+            ctx.fillStyle = "rgba(0,0,0,0.12)";
+            ctx.fillRect(x, y + ts - 1, ts, 1);
+            ctx.fillRect(x + ts - 1, y, 1, ts);
+          } else if (map.isStoneTile(col, row)) {
+            ctx.drawImage(envSprites.stoneTiles[(col + row) % 2], x, y);
+          } else {
+            ctx.drawImage(envSprites.woodTiles[(col * 3 + row * 5) % 3], x, y);
+          }
+        }
+      }
+      if (!isPersonal) {
+        ctx.strokeStyle = "#8a5a2d"; ctx.lineWidth = 2; ctx.strokeRect(256, 160, 256, 192);
+        ctx.strokeStyle = "#e6b85a"; ctx.lineWidth = 1; ctx.strokeRect(257.5, 161.5, 253, 189);
+      }
+      for (const carpet of map.carpets) drawCarpetRect(carpet);
+
+      const g = ctx.createLinearGradient(0, 64, 0, 82);
+      g.addColorStop(0, "rgba(18,8,5,0.44)");
+      g.addColorStop(1, "rgba(18,8,5,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(32, 64, map.width - 64, 18);
+    }
+
+    function drawWalls(map, time, isPersonal) {
+      const cols = Math.floor(map.width / 32);
+      if (isPersonal) {
+        ctx.fillStyle = "#1f120e"; ctx.fillRect(32, 0, map.width - 64, 8);
+        ctx.fillStyle = map.theme.wallMain; ctx.fillRect(32, 8, map.width - 64, 34);
+        ctx.fillStyle = map.theme.wallTrim; ctx.fillRect(32, 42, map.width - 64, 22);
+        ctx.fillStyle = "#f2c65e"; ctx.fillRect(32, 42, map.width - 64, 2);
+        ctx.fillStyle = "#26140e"; ctx.fillRect(32, 60, map.width - 64, 4);
+      } else {
+        for (let col = 1; col < cols - 1; col++) ctx.drawImage(envSprites.wallSegments[col % 2], col * 32, 0);
+        for (const pxPos of map.wallPillars) ctx.drawImage(envSprites.pillar, pxPos, 0);
+        for (const decor of map.wallDecor) ctx.drawImage(envSprites[decor.kind], decor.x, decor.y);
+        for (const door of map.doors) {
+          ctx.drawImage(envSprites.doors[door.variant], door.x, door.y);
+          drawPixelTag(door.x + door.w / 2, 62, door.label, "#ffe59c");
+        }
+        const sf = Math.floor(time * 5.2) % 2;
+        for (const sc of map.wallSconces) ctx.drawImage(envSprites.sconceFrames[sf], sc.x, sc.y);
+      }
+    }
+
+    function drawOuterFrame(map, isPersonal) {
+      const w = map.width, h = map.height;
+      const bottomY = isPersonal ? h - 36 : h - 64;
+      ctx.fillStyle = "#21120d";
+      ctx.fillRect(0, 0, 32, h);
+      ctx.fillRect(w - 32, 0, 32, h);
+      ctx.fillRect(0, bottomY, w, h - bottomY);
+      ctx.fillStyle = isPersonal ? map.theme.wallTrim : "#d19843";
+      ctx.fillRect(30, 0, 2, bottomY);
+      ctx.fillRect(w - 32, 0, 2, bottomY);
+      ctx.fillRect(30, bottomY, w - 60, 2);
+      if (isPersonal) {
+        drawPixelTag(w / 2, bottomY + 12, "▼ В ЛОББИ", "#ffe69e");
+      }
+    }
+
+    function drawPixelTag(cx, y, text, color) {
+      ctx.font = "bold 8px 'Pixelify Sans', monospace";
+      const tw = Math.ceil(ctx.measureText(text).width);
+      const bx = Math.round(cx - tw / 2 - 4);
+      const by = Math.round(y - 8);
+      ctx.fillStyle = "rgba(18, 9, 7, 0.94)";
+      ctx.fillRect(bx, by, tw + 8, 11);
+      ctx.strokeStyle = "#d19843";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(bx + 0.5, by + 0.5, tw + 7, 10);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#000";
+      ctx.fillText(text, Math.round(cx) + 1, by + 6);
+      ctx.fillStyle = color || "#fff2d6";
+      ctx.fillText(text, Math.round(cx), by + 5);
+    }
+
+    function drawShadow(cx, cy, rx, ry) {
+      ctx.fillStyle = "rgba(18, 8, 5, 0.36)";
+      ctx.beginPath();
+      ctx.ellipse(Math.round(cx), Math.round(cy), rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawCharacter(entity, time, isLocal, isRemote) {
+      const sheet = charSprites[entity.charId || entity.spriteKey] || charSprites.jotaro;
+      const frames = sheet[entity.facing] || sheet.down;
+      const frameIdx = isLocal || entity.moving ? window.BW.Player.getWalkFrame({ moving: entity.moving, animTime: entity.animTime || time }) : 0;
+      const breathe = entity.moving ? 0 : Math.sin(time * 2.6 + (entity.phase || 0)) > 0.45 ? -1 : 0;
+      drawShadow(entity.x, entity.y - 1, 8, 3.5);
+      ctx.drawImage(frames[frameIdx], Math.round(entity.x - 12), Math.round(entity.y - 30 + breathe));
+      if (isRemote && entity.name) {
+        drawPixelTag(entity.x, entity.y - 34, entity.name, "#b8f2ff");
+        if (entity.chatText) drawPixelTag(entity.x, entity.y - 47, entity.chatText, "#fff8d6");
+      }
+    }
+
+    function drawProp(prop, time) {
+      const drawX = Math.round(prop.anchorX + prop.drawOffsetX);
+      const drawY = Math.round(prop.anchorY + prop.drawOffsetY);
+      if (prop.shadow) drawShadow(prop.shadow.cx, prop.shadow.cy, prop.shadow.rx, prop.shadow.ry);
+      if (prop.type === "fountain") {
+        ctx.drawImage(envSprites.fountainFrames[Math.floor(time * 3.8) % 3], drawX, drawY);
+      } else if (prop.type === "lantern") {
+        ctx.drawImage(envSprites.lanternFrames[Math.floor(time * 6 + prop.anchorX * 0.1) % 2], drawX, drawY);
+      } else if (prop.type === "fireplace") {
+        ctx.drawImage(envSprites.fireplaceFrames[Math.floor(time * 7) % 2], drawX, drawY);
+      } else if (prop.type === "plant") {
+        ctx.drawImage(envSprites.plants[prop.variant || 0], drawX, drawY);
+      } else {
+        ctx.drawImage(envSprites[prop.type], drawX, drawY);
+      }
+    }
+
+    function drawAtmosphere(map, time, isPersonal) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      if (!isPersonal) {
+        const a = 0.08 + Math.sin(time * 0.7) * 0.015;
+        ctx.fillStyle = `rgba(255,198,96,${a})`;
+        ctx.beginPath();
+        ctx.moveTo(356, 56); ctx.lineTo(412, 56); ctx.lineTo(492, 326); ctx.lineTo(298, 326); ctx.closePath(); ctx.fill();
+      }
+      for (let i = 0; i < map.lights.length; i++) {
+        const l = map.lights[i];
+        const fl = 1 + Math.sin(time * 5.2 + i * 1.9) * 0.06;
+        const grad = ctx.createRadialGradient(l.x, l.y, 4, l.x, l.y, l.radius * fl);
+        grad.addColorStop(0, `rgba(${l.color}, ${l.alpha * fl})`);
+        grad.addColorStop(1, `rgba(${l.color}, 0)`);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(l.x, l.y, l.radius * fl, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function render(state) {
+      const { map, isPersonal, camera, player, npcs, remotes, particles, nearestInteract, time, dialogueOpen } = state;
+      ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = "#140b08";
+      ctx.fillRect(0, 0, camera.viewW, camera.viewH);
+      ctx.save();
+      ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
+
+      drawFloor(map, isPersonal);
+      drawWalls(map, time, isPersonal);
+
+      const queue = [];
+      for (const prop of map.props) queue.push({ sortY: prop.anchorY, kind: "prop", data: prop });
+      for (const npc of npcs) queue.push({ sortY: npc.y, kind: "npc", data: npc });
+      for (const rp of remotes) queue.push({ sortY: rp.y, kind: "remote", data: rp });
+      queue.push({ sortY: player.y, kind: "player", data: player });
+      queue.sort((a, b) => a.sortY - b.sortY);
+
+      for (const item of queue) {
+        if (item.kind === "prop") drawProp(item.data, time);
+        else if (item.kind === "npc") drawCharacter(item.data, time, false, false);
+        else if (item.kind === "remote") drawCharacter(item.data, time, false, true);
+        else drawCharacter(item.data, time, true, false);
+      }
+
+      drawOuterFrame(map, isPersonal);
+      for (const p of particles) {
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.alpha));
+        ctx.fillStyle = p.color;
+        ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+      }
+      ctx.globalAlpha = 1;
+      drawAtmosphere(map, time, isPersonal);
+
+      if (!dialogueOpen && nearestInteract) {
+        drawPixelTag(nearestInteract.promptX, nearestInteract.promptY + Math.round(Math.sin(time * 6) * 2), `[E] ${nearestInteract.label}`, "#ffe99e");
+      }
+      ctx.restore();
+    }
+
+    return { render };
+  }
+
+  window.BW.Renderer = { create: createRenderer };
+})();
