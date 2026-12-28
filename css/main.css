@@ -1,0 +1,79 @@
+:root {
+  /* Основная тёплая палитра BIZARRE WORLD */
+  --bw-espresso: #1c110d;
+  --bw-dark-brown: #2a1811;
+  --bw-wood: #47281a;
+  --bw-wood-light: #6e3d24;
+  --bw-amber: #d98224;
+  --bw-orange: #ec6d24;
+  --bw-gold: #f5c654;
+  --bw-gold-bright: #ffe699;
+  --bw-red: #b53335;
+  --bw-red-dark: #751f24;
+  --bw-cream: #fff1d6;
+  --bw-cream-muted: #dfcaa3;
+
+  --bw-font: "Courier New", "Liberation Mono", "DejaVu Sans Mono", Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bw-espresso);
+  background-image:
+    radial-gradient(circle at 50% 45%, #3a2015 0%, #1c110d 72%, #120a08 100%);
+  color: var(--bw-cream);
+  font-family: var(--bw-font);
+  user-select: none;
+  -webkit-font-smoothing: none;
+}
+
+#game-stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#game-canvas {
+  display: block;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  background-color: #180f0c;
+  box-shadow: 0 0 80px rgba(0, 0, 0, 0.72);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.error-overlay {
+  position: fixed;
+  inset: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(28, 17, 13, 0.96);
+  border: 3px solid var(--bw-red);
+  color: var(--bw-cream);
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+  z-index: 100;
+}
