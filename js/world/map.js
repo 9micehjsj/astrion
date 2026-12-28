@@ -26,27 +26,18 @@
       { kind: "bulletinBoard", x: 540, y: 10, w: 48, h: 36 },
     ],
     doors: [
-      {
-        id: "door_story", variant: "story", label: "СЮЖЕТ", action: "story",
-        x: 92, y: 4, w: 56, h: 60, interactX: 120, interactY: 70, title: "Сюжет · Часть 3",
-      },
+      { id: "door_story", variant: "story", label: "СЮЖЕТ", action: "story", x: 92, y: 4, w: 56, h: 60, interactX: 120, interactY: 70, title: "Сюжет · Часть 3" },
       {
         id: "door_roguelike", variant: "roguelike", label: "РОГАЛИК", action: "closed",
         x: 234, y: 4, w: 56, h: 60, interactX: 262, interactY: 70, title: "Проход Рогалика",
         role: "В разработке", icon: "door_roguelike",
         lines: [
           "Процедурные комнаты рогалика с торговцами и случайными боссами запланированы на следующий этап.",
-          "Сейчас полностью работают: лобби, личная комната, 5 серий Части 3 с развилками и 2D-файтинг!",
+          "Сейчас работают: лобби, личная комната (зеркало + прокачка у кровати), сюжет (серии 1–5 с тюрьмой и развилками) и HFTF-арена!",
         ],
       },
-      {
-        id: "door_pvp", variant: "pvp", label: "БОЙ / PvP", action: "arena",
-        x: 478, y: 4, w: 56, h: 60, interactX: 506, interactY: 70, title: "Арена (HFTF)",
-      },
-      {
-        id: "door_personal", variant: "personal", label: "КОМНАТА", action: "personal",
-        x: 620, y: 4, w: 56, h: 60, interactX: 648, interactY: 70, title: "Личная Комната",
-      },
+      { id: "door_pvp", variant: "pvp", label: "БОЙ / PvP", action: "arena", x: 478, y: 4, w: 56, h: 60, interactX: 506, interactY: 70, title: "Арена (HFTF)" },
+      { id: "door_personal", variant: "personal", label: "КОМНАТА", action: "personal", x: 620, y: 4, w: 56, h: 60, interactX: 648, interactY: 70, title: "Личная Комната" },
     ],
     interactables: [
       {
@@ -62,14 +53,11 @@
         x: 564, y: 68, radius: 48, promptY: 58,
         lines: [
           "«Зал Заката вмещает до 12 игроков (локальный сервер: node server/server.js).»",
-          "«Дверь КОМНАТА ведёт в твою личную комнату — у зеркала можно сменить героя из 3-й части!»",
-          "«Дверь СЮЖЕТ открывает первые 5 серий Части 3, начиная с тюрьмы в Токио.»",
+          "«В личной комнате: у зеркала — выбор персонажа и Стенда, у кровати — прокачка и покупка скиллов!»",
+          "«Переключение треков и громкость музыки перенесены в кнопку ⚙ НАСТРОЙКИ в правом верхнем углу.»",
         ],
       },
-      {
-        id: "obj_gramophone", title: "Граммофон", role: "Смена музыки", icon: "gramophone",
-        x: 708, y: 214, radius: 52, promptY: 184, action: "next_track",
-      },
+      { id: "obj_gramophone", title: "Граммофон", role: "Смена музыки", icon: "gramophone", x: 708, y: 214, radius: 52, promptY: 184, action: "next_track" },
       {
         id: "obj_display", title: "Витрина реликвий", role: "Музей зала", icon: "display",
         x: 503, y: 396, radius: 52, promptY: 374,
@@ -110,7 +98,6 @@
       { id: "plant_e_mid", type: "plant", variant: 0, anchorX: 720, anchorY: 318, drawOffsetX: -12, drawOffsetY: -29, collider: { x: 711, y: 306, w: 18, h: 12 }, shadow: { cx: 720, cy: 317, rx: 10, ry: 4 } },
       { id: "plant_sw_c", type: "plant", variant: 0, anchorX: 50, anchorY: 434, drawOffsetX: -12, drawOffsetY: -29, collider: { x: 41, y: 422, w: 18, h: 12 }, shadow: { cx: 50, cy: 433, rx: 10, ry: 4 } },
       { id: "plant_se_c", type: "plant", variant: 1, anchorX: 718, anchorY: 434, drawOffsetX: -12, drawOffsetY: -29, collider: { x: 709, y: 422, w: 18, h: 12 }, shadow: { cx: 718, cy: 433, rx: 10, ry: 4 } },
-      // Новый уютный интерьер v2
       { id: "fireplace_w", type: "fireplace", anchorX: 48, anchorY: 234, drawOffsetX: -16, drawOffsetY: -50, collider: { x: 34, y: 188, w: 28, h: 46 }, shadow: { cx: 48, cy: 234, rx: 16, ry: 6 } },
       { id: "bar_counter", type: "barCounter", anchorX: 243, anchorY: 416, drawOffsetX: -44, drawOffsetY: -34, collider: { x: 200, y: 392, w: 86, h: 24 }, shadow: { cx: 243, cy: 414, rx: 45, ry: 7 } },
       { id: "stool_b1", type: "barStool", anchorX: 221, anchorY: 384, drawOffsetX: -8, drawOffsetY: -16, collider: { x: 214, y: 374, w: 14, h: 10 }, shadow: { cx: 221, cy: 383, rx: 7, ry: 3 } },
@@ -124,7 +111,7 @@
       { id: "tea_lamp_s2", type: "teaLamp", anchorX: 647, anchorY: 418, drawOffsetX: -10, drawOffsetY: -24, collider: { x: 638, y: 404, w: 18, h: 14 }, shadow: { cx: 647, cy: 417, rx: 10, ry: 4 } },
     ],
     lights: [
-      { x: 52, y: 214, radius: 96, color: "255, 132, 42", alpha: 0.28 }, // камин!
+      { x: 52, y: 214, radius: 96, color: "255, 132, 42", alpha: 0.28 },
       { x: 304, y: 150, radius: 74, color: "255, 178, 72", alpha: 0.22 },
       { x: 464, y: 150, radius: 74, color: "255, 178, 72", alpha: 0.22 },
       { x: 304, y: 308, radius: 74, color: "255, 178, 72", alpha: 0.22 },
@@ -141,7 +128,6 @@
     },
   };
 
-  // Личная комната генерируется индивидуально под выбранного героя Части 3!
   function buildPersonalRoom(charId) {
     const meta = window.BW.Config.CHARACTER_META[charId] || window.BW.Config.CHARACTER_META.jotaro;
     const t = meta.roomTheme;
@@ -168,16 +154,9 @@
         { id: "plant_pr2", type: "plant", variant: 1, anchorX: 461, anchorY: 288, drawOffsetX: -12, drawOffsetY: -29, collider: { x: 452, y: 276, w: 18, h: 12 }, shadow: { cx: 461, cy: 287, rx: 10, ry: 4 } },
       ],
       interactables: [
-        { id: "pr_mirror", title: "Зеркало (Герой)", role: "Сменить персонажа", icon: "mirror", x: 303, y: 92, radius: 54, promptY: 56, action: "pick_char" },
+        { id: "pr_mirror", title: "Зеркало (Герой и Стенд)", role: "Выбор персонажа и Стенда", icon: "mirror", x: 303, y: 92, radius: 58, promptY: 56, action: "pick_char" },
+        { id: "pr_bed", title: "Кровать (Прокачка и Скиллы)", role: "Улучшения и магазин", icon: "door_personal", x: 77, y: 128, radius: 58, promptY: 96, action: "open_upgrades" },
         { id: "pr_gramo", title: "Граммофон", role: "Сменить трек", icon: "gramophone", x: 410, y: 282, radius: 50, promptY: 256, action: "next_track" },
-        {
-          id: "pr_bed", title: "Кровать", role: t.label, icon: "door_personal",
-          x: 77, y: 128, radius: 52, promptY: 96,
-          lines: [
-            `Твоя комната оформлена в стиле «${t.label}».`,
-            "Подойди к золотому зеркалу, чтобы выбрать любого героя из 3-й части — интерьер перестроится мгновенно!",
-          ],
-        },
         { id: "pr_exit", title: "В лобби", role: "Выход", icon: "door_story", x: 256, y: 310, radius: 48, promptY: 292, action: "exit_lobby" },
       ],
       lights: [
@@ -188,8 +167,97 @@
     };
   }
 
-  window.BW.LobbyMap = {
-    LOBBY,
-    buildPersonalRoom,
-  };
+  function buildStoryMap(epId) {
+    if (epId === "ep1" || epId === "ep2") {
+      const burning = epId === "ep2";
+      return {
+        width: 512, height: 352, isStory: true,
+        storyKind: burning ? "fire_cell" : "jail",
+        theme: {
+          label: burning ? "Пылающая камера" : "Токийская тюрьма · Камера №4",
+          wallMain: burning ? "#4a2420" : "#2f3342",
+          wallTrim: burning ? "#7a3921" : "#4a5063",
+          floorA: burning ? "#472c2a" : "#414554",
+          floorB: burning ? "#3b2321" : "#353947",
+          rugMain: "#5e2524", rugTrim: "#c99642",
+        },
+        bounds: { minX: 100, maxX: 412, minY: 74, maxY: 160 },
+        bars: { y: 168, xStart: 92, xEnd: 420 },
+        carpets: [], doors: [], interactables: [],
+        props: [
+          { id: "cell_bed", type: "bed", anchorX: 142, anchorY: 118, drawOffsetX: -30, drawOffsetY: -44, collider: { x: 112, y: 80, w: 58, h: 36 }, shadow: { cx: 142, cy: 116, rx: 28, ry: 6 } },
+          { id: "cell_desk", type: "marineDesk", anchorX: 374, anchorY: 112, drawOffsetX: -18, drawOffsetY: -30, collider: { x: 356, y: 90, w: 36, h: 22 }, shadow: { cx: 374, cy: 110, rx: 18, ry: 5 } },
+          { id: "cell_lamp_l", type: "lantern", anchorX: 72, anchorY: 248, drawOffsetX: -9, drawOffsetY: -31, collider: null, shadow: { cx: 72, cy: 247, rx: 9, ry: 4 } },
+          { id: "cell_lamp_r", type: "lantern", anchorX: 440, anchorY: 248, drawOffsetX: -9, drawOffsetY: -31, collider: null, shadow: { cx: 440, cy: 247, rx: 9, ry: 4 } },
+          { id: "cell_bench", type: "bench", anchorX: 120, anchorY: 286, drawOffsetX: -28, drawOffsetY: -26, collider: null, shadow: { cx: 120, cy: 284, rx: 28, ry: 6 } },
+          { id: "cell_plant", type: "candelabra", anchorX: 400, anchorY: 280, drawOffsetX: -18, drawOffsetY: -30, collider: null, shadow: { cx: 400, cy: 278, rx: 16, ry: 5 } },
+        ],
+        lights: burning
+          ? [
+              { x: 256, y: 210, radius: 180, color: "255, 110, 32", alpha: 0.34 },
+              { x: 140, y: 150, radius: 110, color: "255, 150, 48", alpha: 0.28 },
+              { x: 370, y: 150, radius: 110, color: "255, 92, 32", alpha: 0.28 },
+            ]
+          : [
+              { x: 256, y: 132, radius: 115, color: "170, 200, 255", alpha: 0.2 },
+              { x: 72, y: 226, radius: 85, color: "255, 178, 72", alpha: 0.24 },
+              { x: 440, y: 226, radius: 85, color: "255, 178, 72", alpha: 0.24 },
+            ],
+      };
+    }
+    if (epId === "ep3") {
+      return {
+        width: 512, height: 352, isStory: true, storyKind: "courtyard",
+        theme: { label: "Школьный двор Токио", wallMain: "#c46d3d", wallTrim: "#87472a", floorA: "#b5916b", floorB: "#a6805a" },
+        bounds: { minX: 48, maxX: 464, minY: 96, maxY: 296 },
+        carpets: [], doors: [], interactables: [],
+        props: [
+          { id: "cy_p1", type: "plant", variant: 0, anchorX: 88, anchorY: 112, drawOffsetX: -12, drawOffsetY: -29, collider: null, shadow: { cx: 88, cy: 111, rx: 10, ry: 4 } },
+          { id: "cy_p2", type: "plant", variant: 1, anchorX: 424, anchorY: 112, drawOffsetX: -12, drawOffsetY: -29, collider: null, shadow: { cx: 424, cy: 111, rx: 10, ry: 4 } },
+          { id: "cy_b1", type: "bench", anchorX: 112, anchorY: 266, drawOffsetX: -28, drawOffsetY: -26, collider: null, shadow: { cx: 112, cy: 264, rx: 28, ry: 6 } },
+          { id: "cy_b2", type: "bench", anchorX: 400, anchorY: 266, drawOffsetX: -28, drawOffsetY: -26, collider: null, shadow: { cx: 400, cy: 264, rx: 28, ry: 6 } },
+        ],
+        lights: [{ x: 256, y: 120, radius: 190, color: "255, 196, 110", alpha: 0.25 }],
+      };
+    }
+    if (epId === "ep4") {
+      return {
+        width: 512, height: 352, isStory: true, storyKind: "plane",
+        theme: { label: "Ночной рейс в Каир", wallMain: "#242240", wallTrim: "#464270", floorA: "#2b2942", floorB: "#232138" },
+        bounds: { minX: 60, maxX: 452, minY: 108, maxY: 288 },
+        carpets: [{ x: 222, y: 68, w: 68, h: 248, style: "runner" }],
+        doors: [], interactables: [],
+        props: [
+          { id: "pl_s1", type: "sofa", anchorX: 114, anchorY: 158, drawOffsetX: -34, drawOffsetY: -36, collider: null, shadow: { cx: 114, cy: 156, rx: 32, ry: 6 } },
+          { id: "pl_s2", type: "sofa", anchorX: 398, anchorY: 158, drawOffsetX: -34, drawOffsetY: -36, collider: null, shadow: { cx: 398, cy: 156, rx: 32, ry: 6 } },
+          { id: "pl_s3", type: "sofa", anchorX: 114, anchorY: 244, drawOffsetX: -34, drawOffsetY: -36, collider: null, shadow: { cx: 114, cy: 242, rx: 32, ry: 6 } },
+          { id: "pl_s4", type: "sofa", anchorX: 398, anchorY: 244, drawOffsetX: -34, drawOffsetY: -36, collider: null, shadow: { cx: 398, cy: 242, rx: 32, ry: 6 } },
+        ],
+        lights: [
+          { x: 256, y: 120, radius: 130, color: "160, 175, 255", alpha: 0.22 },
+          { x: 256, y: 240, radius: 120, color: "255, 110, 72", alpha: 0.16 },
+        ],
+      };
+    }
+    return {
+      width: 512, height: 352, isStory: true, storyKind: "terrace",
+      theme: { label: "Огненная терраса Гонконга", wallMain: "#8c2b26", wallTrim: "#d97c30", floorA: "#6e3e33", floorB: "#5c3329" },
+      bounds: { minX: 48, maxX: 464, minY: 100, maxY: 294 },
+      carpets: [{ x: 186, y: 164, w: 140, h: 90, style: "custom", main: "#7d1c22", trim: "#f5c654" }],
+      doors: [], interactables: [],
+      props: [
+        { id: "tr_l1", type: "candelabra", anchorX: 98, anchorY: 146, drawOffsetX: -18, drawOffsetY: -30, collider: null, shadow: { cx: 98, cy: 144, rx: 16, ry: 5 } },
+        { id: "tr_l2", type: "candelabra", anchorX: 414, anchorY: 146, drawOffsetX: -18, drawOffsetY: -30, collider: null, shadow: { cx: 414, cy: 144, rx: 16, ry: 5 } },
+        { id: "tr_f1", type: "lantern", anchorX: 98, anchorY: 266, drawOffsetX: -9, drawOffsetY: -31, collider: null, shadow: { cx: 98, cy: 264, rx: 9, ry: 4 } },
+        { id: "tr_f2", type: "lantern", anchorX: 414, anchorY: 266, drawOffsetX: -9, drawOffsetY: -31, collider: null, shadow: { cx: 414, cy: 264, rx: 9, ry: 4 } },
+      ],
+      lights: [
+        { x: 256, y: 130, radius: 170, color: "255, 130, 56", alpha: 0.28 },
+        { x: 98, y: 126, radius: 75, color: "255, 192, 82", alpha: 0.24 },
+        { x: 414, y: 126, radius: 75, color: "255, 192, 82", alpha: 0.24 },
+      ],
+    };
+  }
+
+  window.BW.LobbyMap = { LOBBY, buildPersonalRoom, buildStoryMap };
 })();
