@@ -36,8 +36,10 @@ export const Game = {
       onFightExit: won => {
         FightingEngine.active = false;
         const mapId = ExplorationEngine.currentMapId;
-        if (!won && mapId?.startsWith("story_")) ExplorationEngine.loadMap("story_courtyard", 160, 250);
-        else Sound.playMusic(WorldData.maps[mapId]?.music || "none");
+        if (!won && mapId?.startsWith("story_")) {
+          if (this.state?.story?.avdolPassed) ExplorationEngine.loadMap("story_courtyard", 140, 250);
+          else ExplorationEngine.loadMap("story_cell", 144, 340);
+        } else Sound.playMusic(WorldData.maps[mapId]?.music || "none");
         UI.updateControlsHint("explore");
         UI.refreshHUD(mapId);
       }
@@ -114,7 +116,9 @@ export const Game = {
     const input = byId("new-player-name");
     const name = (input?.value || "").trim().slice(0, 14) || "Джотаро";
     Sound.init(); Sound.playSFX("stand");
-    this.state = SaveManager.createDefault(name); SaveManager.save(this.state);
+    this.state = SaveManager.createDefault(name);
+    this.state.audio = { music: Math.round(Sound.musicVol * 100), sfx: Math.round(Sound.sfxVol * 100), muted: Sound.muted };
+    SaveManager.save(this.state);
     this.enterWorld(); UI.toast(`Добро пожаловать в Лобби, ${name}!`);
   },
   enterWorld() {
@@ -173,7 +177,16 @@ export const Game = {
     }
     if (enemyId === "kakyoin_boss" && !s.story.kakyoinCleared) {
       s.story.kakyoinCleared = true;
-      this.recordDecision("Какёин освобождён", "Судьбоносное", "Какёин побеждён, влияние бутона плоти снято. Путь в особняк Куджо открыт.");
+      s.arrowShards = (s.arrowShards || 0) + 1;
+      s.unlockedCostumes ||= [];
+      if (!s.unlockedCostumes.includes("emerald_honor")) s.unlockedCostumes.push("emerald_honor");
+      this.recordDecision(
+        "Какёин освобождён",
+        "Судьбоносное",
+        s.story.kakyoinMercy
+          ? "Бутон плоти аккуратно извлечён! Какёин присоединился к крестоносцам. Открыт костюм «Знак Рыцаря»."
+          : "Какёин освобождён от бутона плоти! Получен Осколок Стрелы и костюм «Знак Рыцаря»."
+      );
     }
     if (enemyId === "syndicate_brawler" && !s.story.alleyCleared) {
       s.story.alleyCleared = true;
@@ -181,8 +194,8 @@ export const Game = {
     }
     if (enemyId === "boss_wayne" && !s.story.bossDefeated) {
       s.story.bossDefeated = true; s.arrowShards += 1;
-      if (!s.unlockedCostumes.includes("scorpion_trophy")) s.unlockedCostumes.push("scorpion_trophy");
-      this.recordDecision("Победа над Вэйном", "Судьбоносное", "Босс повержен! Получен Осколок Стрелы и костюм «Трофей Скорпиона».");
+      if (!s.unlockedCostumes.includes("emerald_honor")) s.unlockedCostumes.push("emerald_honor");
+      this.recordDecision("Победа над Вэйном", "Судьбоносное", "Босс повержен! Получен Осколок Стрелы и костюм «Знак Рыцаря».");
     }
     SaveManager.save(s); UI.refreshHUD(ExplorationEngine.currentMapId);
   },
