@@ -258,7 +258,11 @@ export const ExplorationEngine = {
 
   drawNPC(ctx, n, s) {
     ctx.fillStyle = "rgba(0,0,0,0.38)"; ctx.beginPath(); ctx.ellipse(n.x, n.y + 2, 12, 5, 0, 0, Math.PI * 2); ctx.fill();
-    const defeated = (n.enemyId === "syndicate_brawler" && s.story.alleyCleared) || (n.enemyId === "boss_wayne" && s.story.bossDefeated);
+    const defeated =
+      (n.enemyId === "avdol_test" && s.story.avdolPassed) ||
+      (n.enemyId === "kakyoin_boss" && s.story.kakyoinCleared) ||
+      (n.enemyId === "syndicate_brawler" && s.story.alleyCleared) ||
+      (n.enemyId === "boss_wayne" && s.story.bossDefeated);
     const spr = SpriteEngine.actors?.[n.actor]?.td;
     if (spr) ctx.drawImage(spr, Math.round(n.x - 16), Math.round(n.y - 36 + (defeated ? 4 : Math.sin(performance.now() * 0.004 + n.x) * 1.2)), 32, defeated ? 32 : 38);
     ctx.font = "bold 9px monospace"; ctx.textAlign = "center"; ctx.fillStyle = n.enemyId && !defeated ? "#cf3d2e" : "#f7e6c4";
