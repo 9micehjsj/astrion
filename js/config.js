@@ -300,3 +300,22 @@
     },
   };
 })();
+
+/* User-submitted stand extensions and arena list */
+(function () {
+  const C = window.BW && window.BW.Config;
+  if (!C) return;
+  Object.assign(C.STAND_META, {
+    dark_blue_moon: {id:"dark_blue_moon",name:"Dark Blue Moon",shortName:"Dark Blue Moon",role:"Чешуя · Вода",color:"#3aa6ff",accent:"#b5f2ff",special1:"Острая Чешуя",special2:"Водоворот",superName:"Цунами Лезвий",ultName:"Глубинный Вихрь",specialName:"Острая Чешуя",projType:"scale",bonusPower:1,bonusSpeed:10,bonusRange:10,movelist:[]},
+    strength_ship: {id:"strength_ship",name:"Strength",shortName:"Strength",role:"Сталь · Цепи",color:"#9aa8ba",accent:"#d95738",special1:"Стальной Крюк",special2:"Удар Палубы",superName:"Обрушение Мачты",ultName:"Пресс Танкера",specialName:"Стальной Крюк",projType:"rapier",bonusPower:3,bonusSpeed:-4,bonusRange:12,movelist:[]},
+    ebony_devil: {id:"ebony_devil",name:"Ebony Devil",shortName:"Ebony Devil",role:"Проклятие · Лезвия",color:"#a846d9",accent:"#ff4763",special1:"Тесак Мести",special2:"Прыжок Ненависти",superName:"Разбитое Зеркало",ultName:"Ярость Куклы",specialName:"Тесак Мести",projType:"knife",bonusPower:2,bonusSpeed:12,bonusRange:8,movelist:[]},
+    yellow_temperance: {id:"yellow_temperance",name:"Yellow Temperance",shortName:"Y. Temperance",role:"Щит · Слизь",color:"#f2d638",accent:"#ff8c29",special1:"Волна Массы",special2:"Панцирь Поглощения",superName:"Капли Кислоты",ultName:"Полное Поглощение",specialName:"Волна Массы",projType:"sand_wave",bonusPower:2,bonusSpeed:4,bonusRange:8,movelist:[]}
+  });
+  C.ARENA_LIST = [
+    {id:"mansion",name:"Особняк DIO"},{id:"cairo_night",name:"Ночной Каир"},
+    {id:"terrace",name:"Терраса Гонконга"},{id:"courtyard",name:"Школьный двор"},
+    {id:"jail",name:"Токийская тюрьма"},{id:"fire_cell",name:"Горящая камера"},
+    {id:"plane",name:"Ночной рейс"},{id:"ship",name:"Корабль в океане"},
+    {id:"hotel",name:"Отель Сингапура"},{id:"cablecar",name:"Канатная дорога"}
+  ];
+})();
