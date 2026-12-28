@@ -3677,3 +3677,644 @@ FILE: js/systems/dialogue.js
     create: createDialogueSystem,
   };
 })();
+
+
+================================================================================================
+FILE: js/systems/input.js
+================================================================================================
+(function () {
+  "use strict";
+
+  window.BW = window.BW || {};
+
+  function createInput() {
+    const held = new Set();
+    let interactQueued = false;
+    let closeQueued = false;
+
+    const BLOCKED_CODES = new Set([
+      "ArrowUp",
+      "ArrowDown",
+      "ArrowLeft",
+      "ArrowRight",
+      "Space",
+    ]);
+
+    function onKeyDown(event) {
+      const code = event.code;
+      if (BLOCKED_CODES.has(code)) {
+        event.preventDefault();
+      }
+      if (!event.repeat) {
+        if (code === "KeyE" || code === "Space" || code === "Enter") {
+          interactQueued = true;
+        }
+        if (code === "Escape") {
+          closeQueued = true;
+        }
+      }
+      held.add(code);
+    }
+
+    function onKeyUp(event) {
+      held.delete(event.code);
+    }
+
+    function onBlur() {
+      held.clear();
+    }
+
+    window.addEventListener("keydown", onKeyDown, { passive: false });
+    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", onBlur);
+
+    return {
+      getMoveVector() {
+        let x = 0;
+        let y = 0;
+        if (held.has("KeyW") || held.has("ArrowUp")) y -= 1;
+        if (held.has("KeyS") || held.has("ArrowDown")) y += 1;
+        if (held.has("KeyA") || held.has("ArrowLeft")) x -= 1;
+        if (held.has("KeyD") || held.has("ArrowRight")) x += 1;
+        return { x, y };
+      },
+      consumeInteract() {
+        const fired = interactQueued;
+        interactQueued = false;
+        return fired;
+      },
+      consumeClose() {
+        const fired = closeQueued;
+        closeQueued = false;
+        return fired;
+      },
+      destroy() {
+        window.removeEventListener("keydown", onKeyDown);
+        window.removeEventListener("keyup", onKeyUp);
+        window.removeEventListener("blur", onBlur);
+      },
+    };
+  }
+
+  window.BW.Input = {
+    create: createInput,
+  };
+})();
+
+
+================================================================================================
+FILE: js/systems/network.js
+================================================================================================
+(function () {
+  "use strict";
+
+  window.BW = window.BW || {};
+
+  // Клиент WebSocket для реального мультиплеера (Node.js server в папке /server)
+  // Если сервер не запущен, честно работает в локальном режиме без фейковых ботов
+  function createNetworkClient(url) {
+    let ws = null;
+    let connected = false;
+    let selfId = null;
+    const remotes = new Map();
+    const chatListeners = [];
+    const countListeners = [];
+    let lastSend = 0;
+
+    function emitChat(msg) {
+      for (const fn of chatListeners) fn(msg);
+    }
+
+    function emitCount() {
+      const count = 1 + remotes.size;
+      for (const fn of countListeners) fn(count);
+    }
+
+    function connect() {
+      if (typeof WebSocket === "undefined") return;
+      try {
+        ws = new WebSocket(url);
+      } catch (_err) {
+        connected = false;
+        return;
+      }
+
+      ws.addEventListener("open", () => {
+        connected = true;
+        emitCount();
+        emitChat({ system: true, text: "Подключено к серверу лобби!" });
+      });
+
+      ws.addEventListener("message", (event) => {
+        let msg;
+        try { msg = JSON.parse(event.data); } catch (_e) { return; }
+
+        if (msg.type === "welcome") {
+          selfId = msg.id;
+          remotes.clear();
+          for (const p of msg.players || []) {
+            if (p.id !== selfId) remotes.set(p.id, p);
+          }
+          emitCount();
+        } else if (msg.type === "player_update") {
+          if (msg.player && msg.player.id !== selfId) {
+            const prev = remotes.get(msg.player.id) || {};
+            remotes.set(msg.player.id, { ...prev, ...msg.player });
+            emitCount();
+          }
+        } else if (msg.type === "player_left") {
+          remotes.delete(msg.id);
+          emitCount();
+        } else if (msg.type === "chat") {
+          const p = remotes.get(msg.id);
+          if (p) {
+            p.chatText = msg.text;
+            p.chatTimer = 5;
+          }
+          emitChat(msg);
+        }
+      });
+
+      ws.addEventListener("close", () => {
+        connected = false;
+        remotes.clear();
+        emitCount();
+      });
+
+      ws.addEventListener("error", () => {
+        connected = false;
+      });
+    }
+
+    function sendState(state) {
+      if (!connected || !ws || ws.readyState !== 1) return;
+      const now = performance.now();
+      if (now - lastSend < 65) return;
+      lastSend = now;
+      ws.send(JSON.stringify({ type: "state", ...state }));
+    }
+
+    function sendChat(text) {
+      const clean = String(text || "").trim().slice(0, 100);
+      if (!clean) return;
+      if (connected && ws && ws.readyState === 1) {
+        ws.send(JSON.stringify({ type: "chat", text: clean }));
+      } else {
+        emitChat({ local: true, name: "Вы", text: clean });
+      }
+    }
+
+    function tickTimers(dt) {
+      for (const p of remotes.values()) {
+        if (p.chatTimer > 0) {
+          p.chatTimer = Math.max(0, p.chatTimer - dt);
+          if (p.chatTimer === 0) p.chatText = "";
+        }
+      }
+    }
+
+    return {
+      connect,
+      tickTimers,
+      isConnected: () => connected,
+      getRemotePlayers: (room) => Array.from(remotes.values()).filter((p) => !room || p.room === room),
+      getStatusText: () =>
+        connected
+          ? `Лобби: ${1 + remotes.size} / 12 · онлайн`
+          : "Лобби: 1 / 12 · локально (сервер выкл)",
+      sendState,
+      sendChat,
+      onChat: (fn) => chatListeners.push(fn),
+      onPlayerCount: (fn) => countListeners.push(fn),
+    };
+  }
+
+  window.BW.Network = { create: createNetworkClient };
+})();
+
+================================================================================================
+FILE: js/world/map.js
+================================================================================================
+(function () {
+  "use strict";
+
+  window.BW = window.BW || {};
+
+  const LOBBY = {
+    width: 768,
+    height: 512,
+    bounds: { minX: 32, maxX: 736, minY: 68, maxY: 446 },
+    carpets: [
+      { x: 344, y: 64, w: 80, h: 384, style: "runner" },
+      { x: 64, y: 158, w: 128, h: 112, style: "lounge" },
+      { x: 576, y: 158, w: 128, h: 112, style: "lounge" },
+      { x: 320, y: 392, w: 128, h: 52, style: "welcome" },
+    ],
+    wallPillars: [32, 156, 300, 450, 594, 718],
+    wallSconces: [
+      { x: 66, y: 20 },
+      { x: 328, y: 20 },
+      { x: 428, y: 20 },
+      { x: 690, y: 20 },
+    ],
+    wallDecor: [
+      { kind: "grandWindow", x: 352, y: 0, w: 64, h: 64 },
+      { kind: "sunsetPainting", x: 180, y: 12, w: 48, h: 30 },
+      { kind: "bulletinBoard", x: 540, y: 10, w: 48, h: 36 },
+    ],
+    doors: [
+      {
+        id: "door_story", variant: "story", label: "СЮЖЕТ", action: "story",
+        x: 92, y: 4, w: 56, h: 60, interactX: 120, interactY: 70, title: "Сюжет · Часть 3",
+      },
+      {
+        id: "door_roguelike", variant: "roguelike", label: "РОГАЛИК", action: "closed",
+        x: 234, y: 4, w: 56, h: 60, interactX: 262, interactY: 70, title: "Проход Рогалика",
+        role: "В разработке", icon: "door_roguelike",
+        lines: [
+          "Процедурные комнаты рогалика с торговцами и случайными боссами запланированы на следующий этап.",
+          "Сейчас полностью работают: лобби, личная комната, 5 серий Части 3 с развилками и 2D-файтинг!",
+        ],
+      },
+      {
+        id: "door_pvp", variant: "pvp", label: "БОЙ / PvP", action: "arena",
+        x: 478, y: 4, w: 56, h: 60, interactX: 506, interactY: 70, title: "Арена (HFTF)",
+      },
+      {
+        id: "door_personal", variant: "personal", label: "КОМНАТА", action: "personal",
+        x: 620, y: 4, w: 56, h: 60, interactX: 648, interactY: 70, title: "Личная Комната",
+      },
+    ],
+    interactables: [
+      {
+        id: "obj_fountain", title: "Центральный Фонтан", role: "Зал Заката", icon: "fountain",
+        x: 384, y: 256, radius: 74, promptY: 202,
+        lines: [
+          "Тёплые блики скользят по воде под сводами Зала Заката.",
+          "Говорят, каждый, кто бросит сюда монетку, найдёт верных спутников на пути в Каир.",
+        ],
+      },
+      {
+        id: "obj_board", title: "Доска объявлений", role: "Сводка лобби", icon: "board",
+        x: 564, y: 68, radius: 48, promptY: 58,
+        lines: [
+          "«Зал Заката вмещает до 12 игроков (локальный сервер: node server/server.js).»",
+          "«Дверь КОМНАТА ведёт в твою личную комнату — у зеркала можно сменить героя из 3-й части!»",
+          "«Дверь СЮЖЕТ открывает первые 5 серий Части 3, начиная с тюрьмы в Токио.»",
+        ],
+      },
+      {
+        id: "obj_gramophone", title: "Граммофон", role: "Смена музыки", icon: "gramophone",
+        x: 708, y: 214, radius: 52, promptY: 184, action: "next_track",
+      },
+      {
+        id: "obj_display", title: "Витрина реликвий", role: "Музей зала", icon: "display",
+        x: 503, y: 396, radius: 52, promptY: 374,
+        lines: [
+          "Под стеклом покоятся Каменная Маска и древняя Золотая Стрела.",
+          "На табличке выведено: «Судьба сама находит тех, кто готов шагнуть навстречу приключению.»",
+        ],
+      },
+      {
+        id: "obj_bar", title: "Чайный бар", role: "Отдых", icon: "fountain",
+        x: 243, y: 390, radius: 54, promptY: 368,
+        lines: [
+          "Аромат свежего чёрного чая и горячего эспрессо заполняет весь юго-западный угол.",
+          "Отличное место перевести дух между поединками на арене!",
+        ],
+      },
+    ],
+    props: [
+      { id: "fountain", type: "fountain", anchorX: 384, anchorY: 274, drawOffsetX: -58, drawOffsetY: -68, collider: { x: 332, y: 218, w: 104, h: 48 }, shadow: { cx: 384, cy: 264, rx: 58, ry: 22 } },
+      { id: "shelf_nw", type: "bookshelf", anchorX: 60, anchorY: 118, drawOffsetX: -27, drawOffsetY: -50, collider: { x: 36, y: 92, w: 48, h: 24 }, shadow: { cx: 60, cy: 114, rx: 28, ry: 7 } },
+      { id: "shelf_ne", type: "bookshelf", anchorX: 708, anchorY: 118, drawOffsetX: -27, drawOffsetY: -50, collider: { x: 684, y: 92, w: 48, h: 24 }, shadow: { cx: 708, cy: 114, rx: 28, ry: 7 } },
+      { id: "sofa_west", type: "sofa", anchorX: 110, anchorY: 194, drawOffsetX: -34, drawOffsetY: -36, collider: { x: 78, y: 170, w: 64, h: 22 }, shadow: { cx: 110, cy: 192, rx: 35, ry: 8 } },
+      { id: "table_west", type: "teaTable", anchorX: 110, anchorY: 238, drawOffsetX: -16, drawOffsetY: -24, collider: { x: 96, y: 220, w: 28, h: 16 }, shadow: { cx: 110, cy: 236, rx: 16, ry: 6 } },
+      { id: "bench_sw", type: "bench", anchorX: 110, anchorY: 378, drawOffsetX: -28, drawOffsetY: -26, collider: { x: 84, y: 360, w: 52, h: 16 }, shadow: { cx: 110, cy: 376, rx: 28, ry: 6 } },
+      { id: "ottoman_sw", type: "ottoman", anchorX: 166, anchorY: 374, drawOffsetX: -9, drawOffsetY: -15, collider: { x: 158, y: 363, w: 16, h: 11 }, shadow: { cx: 166, cy: 373, rx: 9, ry: 4 } },
+      { id: "sofa_east", type: "sofa", anchorX: 658, anchorY: 194, drawOffsetX: -34, drawOffsetY: -36, collider: { x: 626, y: 170, w: 64, h: 22 }, shadow: { cx: 658, cy: 192, rx: 35, ry: 8 } },
+      { id: "table_east", type: "cherryTable", anchorX: 658, anchorY: 238, drawOffsetX: -16, drawOffsetY: -24, collider: { x: 644, y: 220, w: 28, h: 16 }, shadow: { cx: 658, cy: 236, rx: 16, ry: 6 } },
+      { id: "bench_se", type: "bench", anchorX: 658, anchorY: 378, drawOffsetX: -28, drawOffsetY: -26, collider: { x: 632, y: 360, w: 52, h: 16 }, shadow: { cx: 658, cy: 376, rx: 28, ry: 6 } },
+      { id: "ottoman_se", type: "ottoman", anchorX: 602, anchorY: 374, drawOffsetX: -9, drawOffsetY: -15, collider: { x: 594, y: 363, w: 16, h: 11 }, shadow: { cx: 602, cy: 373, rx: 9, ry: 4 } },
+      { id: "lectern", type: "lectern", anchorX: 436, anchorY: 132, drawOffsetX: -12, drawOffsetY: -29, collider: { x: 426, y: 116, w: 20, h: 14 }, shadow: { cx: 436, cy: 130, rx: 12, ry: 5 } },
+      { id: "lantern_nw", type: "lantern", anchorX: 304, anchorY: 174, drawOffsetX: -9, drawOffsetY: -31, collider: { x: 297, y: 162, w: 14, h: 12 }, shadow: { cx: 304, cy: 173, rx: 9, ry: 4 } },
+      { id: "lantern_ne", type: "lantern", anchorX: 464, anchorY: 174, drawOffsetX: -9, drawOffsetY: -31, collider: { x: 457, y: 162, w: 14, h: 12 }, shadow: { cx: 464, cy: 173, rx: 9, ry: 4 } },
+      { id: "lantern_sw", type: "lantern", anchorX: 304, anchorY: 332, drawOffsetX: -9, drawOffsetY: -31, collider: { x: 297, y: 320, w: 14, h: 12 }, shadow: { cx: 304, cy: 331, rx: 9, ry: 4 } },
+      { id: "lantern_se", type: "lantern", anchorX: 464, anchorY: 332, drawOffsetX: -9, drawOffsetY: -31, collider: { x: 457, y: 320, w: 14, h: 12 }, shadow: { cx: 464, cy: 331, rx: 9, ry: 4 } },
+      { id: "plant_nm_l", type: "plant", variant: 0, anchorX: 314, anchorY: 92, drawOffsetX: -12, drawOffsetY: -29, collider: { x: 305, y: 80, w: 18, h: 12 }, shadow: { cx: 314, cy: 91, rx: 10, ry: 4 } },
+      { id: "plant_nm_r", type: "plant", variant: 1, anchorX: 454, anchorY: 92, drawOffsetX: -12, drawOffsetY: -29, collider: { x: 445, y: 80, w: 18, h: 12 }, shadow: { cx: 454, cy: 91, rx: 10, ry: 4 } },
+      { id: "plant_w_mid", type: "plant", variant: 1, anchorX: 48, anchorY: 318, drawOffsetX: -12, drawOffsetY: -29, collider: { x: 39, y: 306, w: 18, h: 12 }, shadow: { cx: 48, cy: 317, rx: 10, ry: 4 } },
+      { id: "plant_e_mid", type: "plant", variant: 0, anchorX: 720, anchorY: 318, drawOffsetX: -12, drawOffsetY: -29, collider: { x: 711, y: 306, w: 18, h: 12 }, shadow: { cx: 720, cy: 317, rx: 10, ry: 4 } },
+      { id: "plant_sw_c", type: "plant", variant: 0, anchorX: 50, anchorY: 434, drawOffsetX: -12, drawOffsetY: -29, collider: { x: 41, y: 422, w: 18, h: 12 }, shadow: { cx: 50, cy: 433, rx: 10, ry: 4 } },
+      { id: "plant_se_c", type: "plant", variant: 1, anchorX: 718, anchorY: 434, drawOffsetX: -12, drawOffsetY: -29, collider: { x: 709, y: 422, w: 18, h: 12 }, shadow: { cx: 718, cy: 433, rx: 10, ry: 4 } },
+      // Новый уютный интерьер v2
+      { id: "fireplace_w", type: "fireplace", anchorX: 48, anchorY: 234, drawOffsetX: -16, drawOffsetY: -50, collider: { x: 34, y: 188, w: 28, h: 46 }, shadow: { cx: 48, cy: 234, rx: 16, ry: 6 } },
+      { id: "bar_counter", type: "barCounter", anchorX: 243, anchorY: 416, drawOffsetX: -44, drawOffsetY: -34, collider: { x: 200, y: 392, w: 86, h: 24 }, shadow: { cx: 243, cy: 414, rx: 45, ry: 7 } },
+      { id: "stool_b1", type: "barStool", anchorX: 221, anchorY: 384, drawOffsetX: -8, drawOffsetY: -16, collider: { x: 214, y: 374, w: 14, h: 10 }, shadow: { cx: 221, cy: 383, rx: 7, ry: 3 } },
+      { id: "stool_b2", type: "barStool", anchorX: 255, anchorY: 384, drawOffsetX: -8, drawOffsetY: -16, collider: { x: 248, y: 374, w: 14, h: 10 }, shadow: { cx: 255, cy: 383, rx: 7, ry: 3 } },
+      { id: "gramophone", type: "gramophone", anchorX: 708, anchorY: 218, drawOffsetX: -13, drawOffsetY: -31, collider: { x: 696, y: 198, w: 24, h: 20 }, shadow: { cx: 708, cy: 217, rx: 12, ry: 5 } },
+      { id: "display_case", type: "displayCase", anchorX: 503, anchorY: 416, drawOffsetX: -24, drawOffsetY: -34, collider: { x: 480, y: 392, w: 46, h: 24 }, shadow: { cx: 503, cy: 414, rx: 24, ry: 6 } },
+      { id: "globe_stand", type: "globeStand", anchorX: 561, anchorY: 414, drawOffsetX: -12, drawOffsetY: -29, collider: { x: 550, y: 396, w: 22, h: 18 }, shadow: { cx: 561, cy: 412, rx: 11, ry: 5 } },
+      { id: "coat_rack_w", type: "coatRack", anchorX: 50, anchorY: 148, drawOffsetX: -9, drawOffsetY: -34, collider: { x: 42, y: 136, w: 16, h: 12 }, shadow: { cx: 50, cy: 147, rx: 9, ry: 4 } },
+      { id: "coat_rack_e", type: "coatRack", anchorX: 718, anchorY: 148, drawOffsetX: -9, drawOffsetY: -34, collider: { x: 710, y: 136, w: 16, h: 12 }, shadow: { cx: 718, cy: 147, rx: 9, ry: 4 } },
+      { id: "tea_lamp_s1", type: "teaLamp", anchorX: 121, anchorY: 418, drawOffsetX: -10, drawOffsetY: -24, collider: { x: 112, y: 404, w: 18, h: 14 }, shadow: { cx: 121, cy: 417, rx: 10, ry: 4 } },
+      { id: "tea_lamp_s2", type: "teaLamp", anchorX: 647, anchorY: 418, drawOffsetX: -10, drawOffsetY: -24, collider: { x: 638, y: 404, w: 18, h: 14 }, shadow: { cx: 647, cy: 417, rx: 10, ry: 4 } },
+    ],
+    lights: [
+      { x: 52, y: 214, radius: 96, color: "255, 132, 42", alpha: 0.28 }, // камин!
+      { x: 304, y: 150, radius: 74, color: "255, 178, 72", alpha: 0.22 },
+      { x: 464, y: 150, radius: 74, color: "255, 178, 72", alpha: 0.22 },
+      { x: 304, y: 308, radius: 74, color: "255, 178, 72", alpha: 0.22 },
+      { x: 464, y: 308, radius: 74, color: "255, 178, 72", alpha: 0.22 },
+      { x: 121, y: 400, radius: 52, color: "255, 200, 96", alpha: 0.2 },
+      { x: 647, y: 400, radius: 52, color: "255, 200, 96", alpha: 0.2 },
+      { x: 72, y: 26, radius: 56, color: "255, 160, 56", alpha: 0.2 },
+      { x: 334, y: 26, radius: 54, color: "255, 160, 56", alpha: 0.2 },
+      { x: 434, y: 26, radius: 54, color: "255, 160, 56", alpha: 0.2 },
+      { x: 696, y: 26, radius: 56, color: "255, 160, 56", alpha: 0.2 },
+    ],
+    isStoneTile(col, row) {
+      return col >= 8 && col <= 15 && row >= 5 && row <= 10;
+    },
+  };
+
+  // Личная комната генерируется индивидуально под выбранного героя Части 3!
+  function buildPersonalRoom(charId) {
+    const meta = window.BW.Config.CHARACTER_META[charId] || window.BW.Config.CHARACTER_META.jotaro;
+    const t = meta.roomTheme;
+    return {
+      width: 512,
+      height: 352,
+      theme: t,
+      bounds: { minX: 32, maxX: 480, minY: 68, maxY: 316 },
+      carpets: [
+        { x: 156, y: 156, w: 200, h: 108, style: "custom", main: t.rugMain, trim: t.rugTrim },
+        { x: 214, y: 278, w: 84, h: 36, style: "custom", main: t.rugMain, trim: t.rugTrim },
+      ],
+      props: [
+        { id: "bed", type: "bed", anchorX: 77, anchorY: 132, drawOffsetX: -30, drawOffsetY: -44, collider: { x: 48, y: 92, w: 58, h: 40 }, shadow: { cx: 77, cy: 130, rx: 30, ry: 7 } },
+        { id: "wardrobe", type: "wardrobe", anchorX: 197, anchorY: 98, drawOffsetX: -22, drawOffsetY: -48, collider: { x: 176, y: 76, w: 42, h: 22 }, shadow: { cx: 197, cy: 97, rx: 22, ry: 6 } },
+        { id: "mirror", type: "mirror", anchorX: 303, anchorY: 90, drawOffsetX: -18, drawOffsetY: -44, collider: { x: 286, y: 74, w: 34, h: 16 }, shadow: { cx: 303, cy: 89, rx: 16, ry: 5 } },
+        { id: "desk", type: "desk", anchorX: 418, anchorY: 110, drawOffsetX: -33, drawOffsetY: -34, collider: { x: 386, y: 86, w: 64, h: 24 }, shadow: { cx: 418, cy: 108, rx: 33, ry: 6 } },
+        { id: "sofa_pr", type: "sofa", anchorX: 240, anchorY: 210, drawOffsetX: -34, drawOffsetY: -36, collider: { x: 206, y: 188, w: 68, h: 22 }, shadow: { cx: 240, cy: 208, rx: 35, ry: 8 } },
+        { id: "table_pr", type: "teaTable", anchorX: 240, anchorY: 240, drawOffsetX: -16, drawOffsetY: -24, collider: { x: 224, y: 224, w: 32, h: 16 }, shadow: { cx: 240, cy: 238, rx: 16, ry: 6 } },
+        { id: "theme_left", type: t.leftProp, anchorX: 66, anchorY: 242, drawOffsetX: -18, drawOffsetY: -30, collider: { x: 48, y: 218, w: 36, h: 24 }, shadow: { cx: 66, cy: 240, rx: 18, ry: 6 } },
+        { id: "theme_right", type: t.rightProp, anchorX: 438, anchorY: 236, drawOffsetX: -18, drawOffsetY: -30, collider: { x: 420, y: 212, w: 36, h: 24 }, shadow: { cx: 438, cy: 234, rx: 18, ry: 6 } },
+        { id: "gramo_pr", type: "gramophone", anchorX: 410, anchorY: 288, drawOffsetX: -13, drawOffsetY: -31, collider: { x: 398, y: 270, w: 24, h: 18 }, shadow: { cx: 410, cy: 287, rx: 12, ry: 5 } },
+        { id: "plant_pr1", type: "plant", variant: 0, anchorX: 51, anchorY: 288, drawOffsetX: -12, drawOffsetY: -29, collider: { x: 42, y: 276, w: 18, h: 12 }, shadow: { cx: 51, cy: 287, rx: 10, ry: 4 } },
+        { id: "plant_pr2", type: "plant", variant: 1, anchorX: 461, anchorY: 288, drawOffsetX: -12, drawOffsetY: -29, collider: { x: 452, y: 276, w: 18, h: 12 }, shadow: { cx: 461, cy: 287, rx: 10, ry: 4 } },
+      ],
+      interactables: [
+        { id: "pr_mirror", title: "Зеркало (Герой)", role: "Сменить персонажа", icon: "mirror", x: 303, y: 92, radius: 54, promptY: 56, action: "pick_char" },
+        { id: "pr_gramo", title: "Граммофон", role: "Сменить трек", icon: "gramophone", x: 410, y: 282, radius: 50, promptY: 256, action: "next_track" },
+        {
+          id: "pr_bed", title: "Кровать", role: t.label, icon: "door_personal",
+          x: 77, y: 128, radius: 52, promptY: 96,
+          lines: [
+            `Твоя комната оформлена в стиле «${t.label}».`,
+            "Подойди к золотому зеркалу, чтобы выбрать любого героя из 3-й части — интерьер перестроится мгновенно!",
+          ],
+        },
+        { id: "pr_exit", title: "В лобби", role: "Выход", icon: "door_story", x: 256, y: 310, radius: 48, promptY: 292, action: "exit_lobby" },
+      ],
+      lights: [
+        { x: 256, y: 140, radius: 130, color: t.glowColor, alpha: 0.2 },
+        { x: 66, y: 224, radius: 68, color: t.glowColor, alpha: 0.22 },
+        { x: 438, y: 220, radius: 68, color: t.glowColor, alpha: 0.22 },
+      ],
+    };
+  }
+
+  window.BW.LobbyMap = {
+    LOBBY,
+    buildPersonalRoom,
+  };
+})();
+
+================================================================================================
+FILE: js/world/npcs.js
+================================================================================================
+(function () {
+  "use strict";
+
+  window.BW = window.BW || {};
+
+  function createLobbyNpcs() {
+    return [
+      {
+        id: "npc_joseph", name: "Джозеф Джостар", role: "Путешественник", spriteKey: "joseph",
+        x: 266, y: 256, defaultFacing: "right", facing: "right", phase: 0.2, interactRadius: 56, talked: false,
+        getDialogue(self) {
+          if (!self.talked) {
+            self.talked = true;
+            return [
+              "Ого! Добро пожаловать в обновлённый «Зал Заката»! Камин горит, чай пахнет — настоящая красота!",
+              "Загляни в дверь «КОМНАТА» справа — там твоё личное пространство. У зеркала можно сменить героя из 3-й части!",
+            ];
+          }
+          return ["А когда захочешь по-настоящему размяться — заходи в «СЮЖЕТ» или на «БОЙ / PvP»!"];
+        },
+      },
+      {
+        id: "npc_avdol", name: "Мухаммед Абдул", role: "Предсказатель", spriteKey: "avdol",
+        x: 162, y: 252, defaultFacing: "right", facing: "right", phase: 1.7, interactRadius: 56, emitsEmbers: true, talked: false,
+        getDialogue(self) {
+          if (!self.talked) {
+            self.talked = true;
+            return [
+              "Пламя камина сегодня греет душу. Говорят, в лобби скоро соберётся до двенадцати воинов.",
+              "Если хочешь услышать историю с самого начала — выбери серию 1 «Тюрьма» за алыми вратами Сюжета.",
+            ];
+          }
+          return ["Помни: в бою клавиша V включает и выключает Стенд. Используй это с умом!"];
+        },
+      },
+      {
+        id: "npc_kakyoin", name: "Нориаки Какёин", role: "Соратник", spriteKey: "kakyoin",
+        x: 604, y: 252, defaultFacing: "left", facing: "left", phase: 3.1, interactRadius: 56, talked: false,
+        getDialogue(self) {
+          if (!self.talked) {
+            self.talked = true;
+            return [
+              "Вишню на столе я приберёг как раз к твоему возвращению. А справа стоит граммофон — можешь переключать пластинки.",
+              "Каждая серия сюжета позволяет сделать свой выбор в духе Undertale — проявишь ли ты милосердие или жёсткость?",
+            ];
+          }
+          return ["Изумрудный Всплеск на арене срабатывает на L или C. Попробуй!"];
+        },
+      },
+      {
+        id: "npc_polnareff", name: "Ж. П. Польнарефф", role: "Фехтовальщик", spriteKey: "polnareff",
+        x: 220, y: 138, defaultFacing: "down", facing: "down", phase: 2.3, interactRadius: 56, talked: false,
+        getDialogue(self) {
+          if (!self.talked) {
+            self.talked = true;
+            return [
+              "Бонжур! Посмотри, какую причёску и какое лобби мы отгрохали! Настоящий шарм!",
+              "Хочешь испытать мою Серебряную Колесницу? Заходи в 5-ю серию или вызывай меня на арену PvP!",
+            ];
+          }
+          return ["Если что — моя личная комната полна рапир. Проверь, переключившись на меня у зеркала!"];
+        },
+      },
+      {
+        id: "npc_keeper", name: "Р. Э. О. Спидвагон", role: "Смотритель лобби", spriteKey: "speedwagon",
+        x: 472, y: 128, defaultFacing: "down", facing: "down", phase: 4.4, interactRadius: 58, talked: false,
+        getDialogue(self) {
+          if (!self.talked) {
+            self.talked = true;
+            return [
+              "Счастлив видеть вас! «Зал Заката» готов принимать игроков по сети (до 12 человек).",
+              "А ещё в каждой личной комнате интерьер полностью подстраивается под выбранного персонажа из 3-й части!",
+            ];
+          }
+          return ["Сюжет Части 3 (серии 1–5) и арена 2D-файтинга открыты прямо на северной стене!"];
+        },
+      },
+    ];
+  }
+
+  window.BW.Npcs = { createLobbyNpcs };
+})();
+
+================================================================================================
+FILE: js/world/story.js
+================================================================================================
+(function () {
+  "use strict";
+  window.BW=window.BW||{};
+  const EPISODES=[
+    {id:"ep1",num:1,title:"Человек, одержимый злым духом",subtitle:"Токийская тюрьма",arena:"jail",enemyId:"avdol",enemyHp:78,enemyName:"Мухаммед Абдул (испытание)",intro:[
+      {speaker:"Рассказчик",role:"Серия 1 · Камера",portrait:"door_story",pitch:185,wave:"triangle",lines:["* Токио. 1987 год. Полумрак полицейской камеры.","* Джотаро Куджо заперся добровольно: он уверяет, что его преследует «злой дух»."]},
+      {speaker:"Джозеф Джостар",role:"Дед",portrait:"joseph",pitch:175,wave:"sawtooth",lines:["Джотаро! Выходи из этой клетки! То, что ты видишь — не проклятие, а твой собственный Стенд!"]},
+      {speaker:"Холли Куджо",role:"Мама",portrait:"holly",pitch:265,wave:"sine",lines:["Пожалуйста, милый, послушай дедушку... Я так за тебя переживаю!"]}
+    ],branch:{speaker:"Выбор судьбы",role:"Развилка · Серия 1",portrait:"jotaro",pitch:135,wave:"square",lines:["* Как Джотаро ответит на слова Джозефа и Абдула?"],choices:[
+      {label:"Дерзко испытать «духа» (Путь Ярости)",hint:"Флаг: +Решимость · жёсткий бой против Абдула (+2 к урону)",route:"bold",reply:[{speaker:"Джотаро Куджо",portrait:"jotaro",lines:["Ярэ ярэ дазэ... Если вы так уверены — покажите, на что способен этот ваш огонь."]}],bonusDamage:2},
+      {label:"Спокойно выслушать и проверить себя (Путь Разума)",hint:"Флаг: +Спокойствие · +30 заряда Стенда на старте боя",route:"calm",reply:[{speaker:"Джотаро Куджо",portrait:"jotaro",lines:["...Хорошо. Вытащите меня, если докажете, что я не схожу с ума."]}],startMeter:30},
+      {label:"Защитить маму от лишнего волнения (Путь Сердца)",hint:"Флаг: +Милосердие · +20 HP на бой",route:"mercy",reply:[{speaker:"Джотаро Куджо",portrait:"jotaro",lines:["Эй, старик... не пугай маму. Давай решим всё прямо сейчас."]}],bonusHp:20}
+    ]},outro:{win:["* Ты одолел испытание Абдула и впервые осознал силу Star Platinum!","* Путь открыт — пора выйти из тюремной камеры."],lose:["* Абдул остановил поединок, видя, что дух Джотаро ещё бунтует. Попробуй снова!"]}},
+    {id:"ep2",num:2,title:"Кто станет судьёй?!",subtitle:"Огонь в камере",arena:"fire_cell",enemyId:"avdol",enemyHp:100,enemyName:"Мухаммед Абдул · Magician's Red",intro:[
+      {speaker:"Мухаммед Абдул",role:"Magician's Red",portrait:"avdol",pitch:150,wave:"triangle",lines:["Если не хочешь выйти добром — моё пламя заставит тебя показать истинный лик Стенда!"]},
+      {speaker:"Джозеф Джостар",role:"Свидетель",portrait:"joseph",pitch:175,wave:"sawtooth",lines:["Осторожно, Джотаро! Его Crossfire Hurricane плавит даже стальные решётки!"]}
+    ],branch:{speaker:"Выбор судьбы",role:"Развилка · Серия 2",portrait:"jotaro",pitch:135,wave:"square",lines:["* Стена пламени надвигается на камеру. Твой план?"],choices:[
+      {label:"Прорвать огонь напролом!",hint:"+4 к силе атаки в этом бою",route:"bold",bonusDamage:4,reply:[{speaker:"Джотаро Куджо",portrait:"jotaro",lines:["Сейчас Star Platinum покажет, кто здесь настоящий судья!"]}]},
+      {label:"Выждать момент в блоке (S) и ударить",hint:"+35 заряда Стенда на старте",route:"calm",startMeter:35,reply:[{speaker:"Джотаро Куджо",portrait:"jotaro",lines:["Нужно лишь дождаться, пока он раскроется."]}]}
+    ]},outro:{win:["* Джотаро схватил пулю вплотную — и Абдул признал победу!","* «Он быстрый, точный и невероятно сильный... имя ему — Star Platinum!»"],lose:["* Жар Magician's Red оказался слишком силён. Не забывай про блок (S) и прыжок (W)!"]}},
+    {id:"ep3",num:3,title:"Проклятие Дио",subtitle:"Школьный двор",arena:"courtyard",enemyId:"kakyoin",enemyHp:108,enemyName:"Нориаки Какёин · Hierophant Green",intro:[
+      {speaker:"Рассказчик",role:"Серия 3 · Токио",portrait:"door_story",pitch:185,wave:"triangle",lines:["* На следующий день загадочный ученик нападает в школьном дворе.","* В его глазах — холодное отражение чужой воли."]},
+      {speaker:"Нориаки Какёин",role:"Под влиянием DIO",portrait:"kakyoin",pitch:210,wave:"sine",lines:["Никто не смеет стоять на пути лорда DIO... Изумрудный Всплеск решит всё!"]}
+    ],branch:{speaker:"Выбор судьбы",role:"Развилка · Серия 3",portrait:"jotaro",pitch:135,wave:"square",lines:["* Ты замечаешь странный пульсирующий нарост на лбу Какёина..."],choices:[
+      {label:"Спасти его и вытащить росток плоти (Милосердие)",hint:"Путь Дружбы · +30 HP",route:"mercy",bonusHp:30,reply:[{speaker:"Джотаро Куджо",portrait:"jotaro",lines:["Он не сам по себе... Я вытащу эту дрянь силой Star Platinum!"]}]},
+      {label:"Обезвредить жёсткой серией ударов (Ярость)",hint:"Путь Силы · +3 к урону",route:"bold",bonusDamage:3,reply:[{speaker:"Джотаро Куджо",portrait:"jotaro",lines:["Сначала вырублю, а потом будем разбираться!"]}]}
+    ]},outro:{win:["* Росток плоти удалён! Какёин приходит в себя и клянётся помочь спасти Холли.","* Проклятие DIO раскрыто — у отряда всего 50 дней!"],lose:["* Изумрудный Всплеск прижал тебя к стене. Попробуй перепрыгивать снаряды (W)!"]}},
+    {id:"ep4",num:4,title:"Серая Башня",subtitle:"Ночной рейс в Каир",arena:"plane",enemyId:"tower_boss",enemyHp:112,enemyName:"Tower of Gray",intro:[
+      {speaker:"Рассказчик",role:"Серия 4 · Самолёт",portrait:"door_story",pitch:185,wave:"triangle",lines:["* По пути в Египет в салоне самолёта раздаётся леденящее жужжание.","* Tower of Gray движется быстрее пули!"]},
+      {speaker:"Нориаки Какёин",role:"Соратник",portrait:"kakyoin",pitch:210,wave:"sine",lines:["Джотаро, доверься чутью! Если мы промахнёмся, он разнесёт весь салон!"]}
+    ],branch:{speaker:"Выбор судьбы",role:"Развилка · Серия 4",portrait:"jotaro",pitch:135,wave:"square",lines:["* Как вы поймаете самого быстрого жука?"],choices:[
+      {label:"Тактика Какёина — заманить в ловушку",hint:"+50 заряда Стенда на старте",route:"calm",startMeter:50,reply:[{speaker:"Джотаро Куджо",portrait:"jotaro",lines:["Логично. Какёин, прикрывай — я добью!"]}]},
+      {label:"Рывок наперерез",hint:"+5 к урону в этом бою",route:"bold",bonusDamage:5,reply:[{speaker:"Джотаро Куджо",portrait:"jotaro",lines:["Некогда тянуть. ОРА!"]}]}
+    ]},outro:{win:["* Tower of Gray повержен! Но двигатели повреждены — впереди экстренная посадка в Гонконге!"],lose:["* Слишком быстрая атака! Попробуй вовремя ставить блок (S) и отвечать спецударом (L)."]}},
+    {id:"ep5",num:5,title:"Серебряная Колесница",subtitle:"Огненная терраса Гонконга",arena:"terrace",enemyId:"polnareff",enemyHp:122,enemyName:"Польнарефф · Silver Chariot",intro:[
+      {speaker:"Ж. П. Польнарефф",role:"Silver Chariot",portrait:"polnareff",pitch:225,wave:"square",lines:["Браво, друзья! Но дальше вы не пройдёте — клинок Silver Chariot жаждет честной дуэли!"]},
+      {speaker:"Мухаммед Абдул",role:"Соратник",portrait:"avdol",pitch:150,wave:"triangle",lines:["Я возьму этот бой на себя... но выбор за тобой, боец!"]}
+    ],branch:{speaker:"Выбор судьбы",role:"Финальная развилка · Серия 5",portrait:"jotaro",pitch:135,wave:"square",lines:["* Перед решающей схваткой первых пяти серий — какой настрой выберешь?"],choices:[
+      {label:"Честная дуэль со взаимным уважением",hint:"+25 HP и +30 заряда Стенда",route:"mercy",bonusHp:25,startMeter:30,reply:[{speaker:"Ж. П. Польнарефф",portrait:"polnareff",lines:["Вот это дух рыцаря! Покажем же лучшее фехтование!"]}]},
+      {label:"Провокация в духе Джозефа!",hint:"+6 к урону — жёсткий напор",route:"bold",bonusDamage:6,reply:[{speaker:"Ж. П. Польнарефф",portrait:"polnareff",lines:["Ах ты дерзкий! За это получишь шквал выпадов!"]}]}
+    ]},outro:{win:["* Silver Chariot побеждён, а росток плоти снят! Польнарефф присоединяется к отряду!","* Первые 5 серий Части 3 пройдены! Спасибо за игру в BIZARRE WORLD!"],lose:["* Рапира Silver Chariot оказалась быстрее. Выучи тайминг прыжка и суперприёма (U/B)!"]}}
+  ];
+  window.BW.Story={EPISODES,getEpisodeById:id=>EPISODES.find(e=>e.id===id)||EPISODES[0]};
+})();
+
+================================================================================================
+FILE: server/package.json
+================================================================================================
+{
+  "name": "bizarre-world-server",
+  "version": "0.2.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
+
+
+================================================================================================
+FILE: server/server.js
+================================================================================================
+"use strict";
+
+const { WebSocketServer } = require("ws");
+const crypto = require("crypto");
+
+const PORT = Number(process.env.PORT) || 3001;
+const MAX_PLAYERS = 12;
+const wss = new WebSocketServer({ port: PORT });
+const players = new Map();
+
+function broadcast(data, exceptId) {
+  const payload = JSON.stringify(data);
+  for (const [id, entry] of players.entries()) {
+    if (id === exceptId) continue;
+    if (entry.ws.readyState === 1) entry.ws.send(payload);
+  }
+}
+
+wss.on("connection", (ws) => {
+  if (players.size >= MAX_PLAYERS) {
+    ws.send(JSON.stringify({ type: "chat", system: true, text: "Лобби заполнено (12/12)." }));
+    ws.close();
+    return;
+  }
+
+  const id = crypto.randomUUID().slice(0, 8);
+  const state = {
+    id,
+    name: `Игрок-${id.slice(0, 3)}`,
+    charId: "jotaro",
+    room: "lobby",
+    x: 384,
+    y: 396,
+    facing: "up",
+    moving: false,
+  };
+  players.set(id, { ws, state });
+
+  ws.send(
+    JSON.stringify({
+      type: "welcome",
+      id,
+      players: Array.from(players.values()).map((p) => p.state),
+    })
+  );
+  broadcast({ type: "chat", system: true, text: `${state.name} вошёл в Зал Заката.` }, id);
+
+  ws.on("message", (raw) => {
+    let msg;
+    try { msg = JSON.parse(raw.toString()); } catch (_e) { return; }
+
+    if (msg.type === "state") {
+      state.name = String(msg.name || state.name).slice(0, 20);
+      state.charId = String(msg.charId || "jotaro").slice(0, 16);
+      state.room = String(msg.room || "lobby").slice(0, 32);
+      state.x = Number.isFinite(msg.x) ? Math.max(0, Math.min(800, msg.x)) : state.x;
+      state.y = Number.isFinite(msg.y) ? Math.max(0, Math.min(600, msg.y)) : state.y;
+      state.facing = ["up", "down", "left", "right"].includes(msg.facing) ? msg.facing : "down";
+      state.moving = Boolean(msg.moving);
+      broadcast({ type: "player_update", player: state }, id);
+    } else if (msg.type === "chat") {
+      const text = String(msg.text || "").trim().slice(0, 100);
+      if (text) broadcast({ type: "chat", id, name: state.name, text });
+    }
+  });
+
+  ws.on("close", () => {
+    players.delete(id);
+    broadcast({ type: "player_left", id });
+    broadcast({ type: "chat", system: true, text: `${state.name} вышел из лобби.` });
+  });
+});
+
+console.log(`BIZARRE WORLD server listening on ws://localhost:${PORT} (max ${MAX_PLAYERS} players)`);
