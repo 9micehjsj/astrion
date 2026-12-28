@@ -68,7 +68,12 @@
 
       const save = loadSave();
       let selectedChar = C.CHARACTER_META[save.charId] ? save.charId : "jotaro";
-      let selectedStand = C.STAND_META[save.standId] ? save.standId : C.CHARACTER_META[selectedChar].defaultStand;
+      const standMetaMap = C.STAND_META || {};
+      const fallbackStand =
+        (C.CHARACTER_META[selectedChar] && C.CHARACTER_META[selectedChar].defaultStand) || "star_platinum";
+      let selectedStand = standMetaMap[save.standId]
+        ? save.standId
+        : (standMetaMap[fallbackStand] ? fallbackStand : Object.keys(standMetaMap)[0] || "star_platinum");
       let coins = Number.isFinite(save.coins) ? save.coins : 200;
       const upgrades = Object.assign({ hp: 0, power: 0, speed: 0, meter: 0 }, save.upgrades || {});
       const skills = Object.assign({}, save.skills || {});
@@ -400,7 +405,10 @@
                   card.appendChild(makeCardInfo(meta.name, meta.standName + " · " + meta.role, "HP " + meta.stats.hp + " · ATK " + meta.stats.power + " · SPD " + meta.stats.speed));
                   card.addEventListener("click", function () {
                     selectedChar = id;
-                    selectedStand = meta.defaultStand;
+                    selectedStand =
+                      (C.STAND_META && C.STAND_META[meta.defaultStand])
+                        ? meta.defaultStand
+                        : (selectedStand || "star_platinum");
                     player.spriteKey = id;
                     // БЕЗ телепорта и camera.resize() — просто мгновенно обновляем стиль комнаты!
                     if (currentScene === "personal_room") activeMap = window.BW.LobbyMap.buildPersonalRoom(selectedChar);
@@ -440,8 +448,10 @@
 
             const sum = document.createElement("div");
             sum.className = "picker-summary-bar";
-            const cm = C.CHARACTER_META[selectedChar];
-            const sm = C.STAND_META[selectedStand];
+            const cm = C.CHARACTER_META[selectedChar] || C.CHARACTER_META.jotaro;
+            const sm =
+              (C.STAND_META && (C.STAND_META[selectedStand] || C.STAND_META[cm.defaultStand] || C.STAND_META.star_platinum)) ||
+              { name: cm.standName || "Star Platinum" };
             sum.appendChild(document.createTextNode("Выбрано: " + cm.name + "  +  " + sm.name));
             const doneBtn = document.createElement("button");
             doneBtn.type = "button";
