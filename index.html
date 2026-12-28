@@ -1,44 +1,192 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#071522">
-<meta name="description" content="AUMA — ванильный Minecraft-сервер и сообщество. Строй, исследуй и создавай свою историю вместе с нами.">
-<title>AUMA — Minecraft community</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#071522;--panel:#0d2030;--panel2:#10283a;--line:#b8eaff20;--text:#f2faff;--muted:#91a9b9;--cyan:#00c9f2;--blue:#168bff;--pale:#a9edff;--max:1160px}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:88px}body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif;overflow-x:hidden}a{color:inherit;text-decoration:none}.wrap{width:min(var(--max),calc(100% - 44px));margin:auto}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 76% 0%,#087bb52b,transparent 38%),radial-gradient(ellipse at 5% 48%,#00c9f218,transparent 34%)}
-header{position:sticky;top:0;z-index:20;background:#071522e8;backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}.nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px}.brand{display:flex;align-items:center;gap:11px;font-size:19px;font-weight:800;letter-spacing:.16em}.mark{width:38px;height:38px;display:grid;place-items:center;background:linear-gradient(140deg,#00d9ff,#0878ef);color:white;border-radius:11px;font-size:22px;font-weight:800;box-shadow:0 7px 26px #00bfff35}.navlinks{display:flex;gap:28px;color:var(--muted);font-size:13px;font-weight:700}.navlinks a:hover{color:var(--pale)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 19px;border-radius:10px;background:linear-gradient(110deg,var(--cyan),var(--blue));color:#03121e;font-weight:800;font-size:13px;border:1px solid transparent;cursor:pointer;transition:.2s}.btn:hover{transform:translateY(-2px);filter:brightness(1.12);box-shadow:0 10px 30px #009fe52c}.btn.secondary{background:#ffffff08;color:var(--text);border-color:var(--line);box-shadow:none}.btn.secondary:hover{border-color:#00c9f280;color:var(--pale)}.btn.disabled{opacity:.55;cursor:default;pointer-events:none}
-.hero{padding:82px 0 66px;display:grid;grid-template-columns:1.04fr .96fr;gap:44px;align-items:center;min-height:570px}.eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--pale);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.pulse{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 5px #00c9f21c}
-h1{font-size:clamp(50px,6.8vw,84px);line-height:.98;letter-spacing:-.075em;margin:22px 0}.accent{background:linear-gradient(100deg,#b2f3ff,#00b9f1 65%,#388cff);-webkit-background-clip:text;background-clip:text;color:transparent}.lead{max-width:570px;color:var(--muted);font-size:15px;line-height:1.85}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:27px}.hero-foot{display:flex;gap:20px;flex-wrap:wrap;margin-top:34px;color:#c4d9e6;font-size:11px}.hero-foot span:before{content:"✓";color:var(--cyan);font-weight:900;margin-right:8px}
-.hero-art{position:relative;min-height:410px;border:1px solid #8ce9ff2b;border-radius:22px;overflow:hidden;background:linear-gradient(145deg,#123b55,#0c263b 52%,#071522);box-shadow:0 25px 85px #0007}.sky{position:absolute;inset:0;background:radial-gradient(circle at 68% 24%,#7ceaff55 0 3%,transparent 23%),linear-gradient(155deg,#155879,#102d4b 52%,#071522)}.orb{position:absolute;width:90px;height:90px;right:17%;top:13%;border-radius:50%;background:linear-gradient(145deg,#e1fbff,#42c8f5);box-shadow:0 0 85px #42c8f577}.ridge{position:absolute;bottom:30%;width:0;height:0;border-left:190px solid transparent;border-right:190px solid transparent;border-bottom:210px solid #174c68;filter:drop-shadow(24px 12px 0 #103b58)}.r1{left:-10%}.r2{right:-13%;transform:scale(.8);border-bottom-color:#1b6682}.terrain{position:absolute;bottom:0;height:38%;width:100%;background:repeating-linear-gradient(90deg,#0b3347 0 58px,#10435a 58px 116px);border-top:8px solid #1593b5}.terrain:after{content:"";position:absolute;inset:24% 0 0;background:repeating-linear-gradient(0deg,#082438 0 45px,#0b3046 45px 90px)}.crystal{position:absolute;bottom:33%;width:26px;height:67px;background:linear-gradient(90deg,#00a9d8,#9af3ff,#0876ba);clip-path:polygon(50% 0,100% 25%,85% 100%,15% 100%,0 25%);filter:drop-shadow(0 0 15px #00c9f2)}.c1{left:23%}.c2{right:25%;transform:scale(.7)}.art-label{position:absolute;left:25px;right:25px;bottom:23px;z-index:2;display:flex;justify-content:space-between;align-items:end;gap:15px}.art-label strong{font-size:18px}.art-label small{display:block;color:#b8d7e8;font-size:11px;margin-top:5px}.art-chip{padding:8px 11px;background:#071522bb;border:1px solid #ffffff24;border-radius:8px;font-size:10px;font-weight:800;letter-spacing:.1em}
-.server-strip{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:15px;background:#ffffff06;margin:8px auto 55px;overflow:hidden}.stat{padding:22px 25px;border-right:1px solid var(--line)}.stat:last-child{border:0}.stat b{display:block;font-size:22px;letter-spacing:-.04em}.stat span{font-size:11px;color:var(--muted)}
-section.content{padding:72px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:27px}.kicker{color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}.section-head h2{font-size:clamp(29px,4vw,43px);letter-spacing:-.06em;margin:9px 0 0}.section-desc{max-width:410px;color:var(--muted);font-size:13px;line-height:1.8}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.step,.feature,.faq article{padding:25px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#10283a,#0a1c2b);transition:.25s}.step:hover,.feature:hover{transform:translateY(-4px);border-color:#00c9f275}.num{font-size:11px;color:var(--cyan);font-weight:800;letter-spacing:.12em}.step h3,.feature h3{margin:14px 0 8px;font-size:17px}.step p,.feature p{margin:0;color:var(--muted);font-size:12px;line-height:1.8}.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.feature{min-height:190px}.feature-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:11px;background:#00c9f21a;color:var(--pale);font-size:20px}
-.ip-panel{padding:30px;border:1px solid #00c9f24d;border-radius:17px;background:linear-gradient(115deg,#103c55,#0d263b 70%);display:flex;justify-content:space-between;align-items:center;gap:25px}.ip-panel h2{font-size:27px;letter-spacing:-.05em;margin:0 0 8px}.ip-panel p{margin:0;color:var(--muted);font-size:13px}.ip-value{font-size:20px;font-weight:800;letter-spacing:.04em;color:var(--pale);margin-top:12px}.faq{display:grid;grid-template-columns:1fr 1fr;gap:12px}.faq h3{font-size:14px;margin:0 0 8px}.faq p{font-size:12px;color:var(--muted);line-height:1.8;margin:0}footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:11px}.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.reveal{opacity:0;transform:translateY(17px);transition:opacity .6s ease,transform .6s ease}.reveal.visible{opacity:1;transform:none}
-@media(max-width:850px){.hero{grid-template-columns:1fr;gap:30px;padding-top:62px}.hero-art{min-height:340px}}@media(max-width:650px){.wrap{width:calc(100% - 30px)}.nav{height:68px}.navlinks{display:none}.nav>.btn{padding:10px 12px;font-size:11px}.brand{font-size:16px}.hero{padding:55px 0 45px;min-height:auto}h1{font-size:55px}.hero-art{min-height:285px}.server-strip{grid-template-columns:1fr 1fr;margin-bottom:25px}.stat{padding:17px;border-bottom:1px solid var(--line)}.stat:nth-child(2){border-right:0}.stat:nth-child(3),.stat:nth-child(4){border-bottom:0}.stat b{font-size:19px}.section-head{display:block}.section-desc{margin-top:12px}.steps,.feature-grid,.faq{grid-template-columns:1fr}.ip-panel{display:block;padding:24px}.ip-panel .btn{margin-top:18px}.content{padding:52px 0!important}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}.reveal{opacity:1;transform:none}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JOJO: ECHOES OF FATE</title>
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-<header><div class="wrap nav"><a class="brand" href="#"><span class="mark">A</span>AUMA</a><nav class="navlinks"><a href="#start">Как начать</a><a href="#about">О сервере</a><a href="#faq">Вопросы</a></nav><a class="btn" href="#connect">Присоединиться ↗</a></div></header>
-<main>
-<div class="wrap hero"><div><div class="eyebrow"><i class="pulse"></i> MINECRAFT · VANILLA COMMUNITY</div><h1>Твоя история<br><span class="accent">начинается здесь.</span></h1><p class="lead">AUMA — ванильный Minecraft-сервер и сообщество, где каждый может найти своё место. Исследуй мир, строй собственные проекты и создавай историю вместе с другими игроками.</p><div class="actions"><a class="btn" href="#connect">Начать играть ↗</a><a class="btn secondary" href="#about">О проекте ↓</a></div><div class="hero-foot"><span>Ванильное выживание</span><span>Свободное строительство</span><span>Живое сообщество</span></div></div><div class="hero-art" aria-label="Абстрактный пейзаж в стиле Minecraft"><div class="sky"><i class="orb"></i><i class="ridge r1"></i><i class="ridge r2"></i><i class="crystal c1"></i><i class="crystal c2"></i><i class="terrain"></i></div><div class="art-label"><div><strong>Добро пожаловать в AUMA</strong><small>Мир, который мы создаём вместе</small></div><span class="art-chip">SURVIVAL</span></div></div></div>
-<div class="wrap server-strip"><div class="stat"><b>Vanilla</b><span>Честное выживание</span></div><div class="stat"><b>Community</b><span>Играй вместе</span></div><div class="stat"><b>24 / 7</b><span>Мир всегда ждёт</span></div><div class="stat"><b>AUMA</b><span>Твоя новая история</span></div></div>
-<section class="content wrap" id="start"><div class="section-head"><div><div class="kicker">Три простых шага</div><h2>Как попасть на сервер</h2></div><p class="section-desc">Начать приключение просто. Подготовь Minecraft, присоединись к сообществу и заходи в игру.</p></div><div class="steps"><article class="step"><div class="num">01 / ПОДГОТОВЬСЯ</div><h3>Установи Minecraft</h3><p>Подготовь Java Edition и проверь актуальную версию сервера в нашем Discord.</p></article><article class="step"><div class="num">02 / ПРИСОЕДИНИСЬ</div><h3>Зайди в Discord</h3><p>Познакомься с сообществом, прочитай правила и узнай, как получить доступ.</p></article><article class="step"><div class="num">03 / ИГРАЙ</div><h3>Начни выживание</h3><p>Добавь адрес сервера в список Minecraft и отправляйся исследовать мир AUMA.</p></article></div></section>
-<section class="content wrap" id="about"><div class="section-head"><div><div class="kicker">Особенности</div><h2>Больше, чем просто выживание</h2></div><p class="section-desc">AUMA объединяет свободу ванильного Minecraft и сообщество, в котором игроки сами создают события и истории.</p></div><div class="feature-grid"><article class="feature"><div class="feature-icon">◇</div><h3>Ванильный геймплей</h3><p>Исследуй мир, добывай ресурсы и строй всё, что подсказывает воображение.</p></article><article class="feature"><div class="feature-icon">⌂</div><h3>Свои территории</h3><p>Создавай собственные проекты, объединяйся с другими игроками и развивай поселения.</p></article><article class="feature"><div class="feature-icon">✧</div><h3>Сообщество</h3><p>Общайся, участвуй в событиях и находи друзей как в игре, так и в Discord.</p></article></div></section>
-<section class="content wrap" id="connect"><div class="ip-panel"><div><div class="kicker">Подключение</div><h2>Готов исследовать AUMA?</h2><p>Адрес сервера и актуальные условия входа появятся здесь.</p><div class="ip-value">IP-АДРЕС СКОРО</div></div><a class="btn secondary" href="#start">Как начать ↑</a></div></section>
-<section class="content wrap" id="faq"><div class="section-head"><div><div class="kicker">FAQ</div><h2>Частые вопросы</h2></div><p class="section-desc">Основная информация о проекте и подключении к серверу.</p></div><div class="faq"><article><h3>Какая версия Minecraft нужна?</h3><p>Актуальную версию для подключения можно будет посмотреть в Discord-сообществе AUMA.</p></article><article><h3>Это ванильный сервер?</h3><p>Да, основа проекта — ванильное выживание. Дополнительная информация о механиках будет опубликована отдельно.</p></article><article><h3>Где прочитать правила?</h3><p>Правила проекта будут доступны в соответствующих каналах Discord.</p></article><article><h3>Как получить доступ?</h3><p>Следи за информацией о старте и условиях входа в официальном сообществе проекта.</p></article></div></section>
-</main>
-<footer><div class="wrap foot"><span>© 2026 AUMA COMMUNITY</span><span>Minecraft — торговая марка Mojang Studios. AUMA не связана с Mojang или Microsoft.</span></div></footer>
-<script>
-const revealItems=document.querySelectorAll(".step,.feature,.ip-panel,.server-strip,.hero-art");
-if("IntersectionObserver" in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("visible");observer.unobserve(entry.target)}}),{threshold:.12});revealItems.forEach(el=>{el.classList.add("reveal");observer.observe(el)})}else revealItems.forEach(el=>el.classList.add("visible"));
-</script>
+<div id="game-shell">
+  <canvas id="game-canvas" width="640" height="360"></canvas>
+
+  <div id="hud-bar">
+    <div class="hud-card">
+      <div class="hud-row">
+        <strong id="hud-name" class="c-gold">ИГРОК</strong>
+        <span id="hud-lvl" class="c-orange">УР. 1</span>
+      </div>
+      <div class="bar-wrap"><div id="hud-hp-bar" class="bar-fill"></div></div>
+      <div class="hud-row hud-sub">
+        <span id="hud-hp-txt">HP: 100/100</span>
+        <span id="hud-sp-txt" class="c-gold">Очки: 2</span>
+      </div>
+    </div>
+
+    <div class="hud-card hud-center">
+      <div id="hud-loc" class="c-gold bold">ГЛАВНОЕ ЛОББИ</div>
+      <div id="hud-quest" class="hud-quest">Исследуйте лобби или войдите в сюжет</div>
+    </div>
+
+    <div class="hud-card hud-actions">
+      <button class="btn btn-secondary btn-sm" onclick="UI.openJournal()">Журнал [Tab]</button>
+      <button class="btn btn-secondary btn-sm" id="hud-mute-btn" onclick="Sound.toggleMuteUI()">Звук: ВКЛ</button>
+      <button class="btn btn-secondary btn-sm" onclick="UI.openPause()">Меню [Esc]</button>
+    </div>
+  </div>
+
+  <div id="controls-hint"></div>
+  <div id="toast-msg" class="toast-msg"></div>
+
+  <!-- DIALOGUE -->
+  <div id="dialogue-overlay">
+    <canvas id="dialogue-portrait" width="40" height="40"></canvas>
+    <div class="dlg-body">
+      <div class="hud-row">
+        <strong id="dlg-speaker" class="c-gold">NPC</strong>
+        <span id="dlg-role" class="c-orange">Собеседник</span>
+      </div>
+      <p id="dlg-text"></p>
+      <div id="dlg-choices" class="dialogue-choices"></div>
+    </div>
+  </div>
+
+  <!-- MAIN MENU -->
+  <div id="menu-overlay" class="overlay active">
+    <div class="pixel-box menu-box">
+      <div class="title-logo">JOJO: ECHOES OF FATE</div>
+      <div class="title-sub">Part 3: Stardust Crusaders • Prototype</div>
+
+      <div id="menu-main-panel" class="menu-stack">
+        <button id="btn-continue" class="btn" onclick="Game.continueGame()">ПРОДОЛЖИТЬ ПУТЬ</button>
+        <button class="btn btn-secondary" onclick="UI.showNewGamePrompt()">НОВАЯ ИГРА</button>
+        <button class="btn btn-secondary" onclick="UI.toggleSubPanel('menu-controls-panel')">УПРАВЛЕНИЕ И МЕХАНИКИ</button>
+        <button class="btn btn-secondary" onclick="UI.toggleSubPanel('menu-audio-panel')">НАСТРОЙКИ ЗВУКА И СОХРАНЕНИЯ</button>
+      </div>
+
+      <div id="menu-newgame-panel" class="menu-stack hidden">
+        <label class="lbl-gold">Имя Странника:</label>
+        <input id="new-player-name" class="pixel-input" maxlength="14" value="Джотаро" />
+        <p class="hint-muted">На старте выдаётся ослабленный Star Platinum и 2 очка навыков.</p>
+        <button class="btn" onclick="Game.startNewGame()">НАЧАТЬ ПРИКЛЮЧЕНИЕ</button>
+        <button class="btn btn-secondary" onclick="UI.toggleSubPanel('menu-main-panel')">НАЗАД</button>
+      </div>
+
+      <div id="menu-controls-panel" class="controls-doc hidden">
+        <h3>Исследование (Вид сверху):</h3>
+        <p>• <b>WASD / Стрелки</b> — движение | <b>P</b> — Поза стенда</p>
+        <p>• <b>E</b> — двери, NPC, кровать, гардероб | <b>Tab</b> — Журнал | <b>Esc</b> — Пауза</p>
+        <h3>Боевой режим (2D Файтинг):</h3>
+        <p>• <b>A / D</b> — ход | <b>W</b> — прыжок | <b>S</b> — присед</p>
+        <p>• <b>J / Z</b> — серия ударов (3 комбо) | <b>K / X</b> — тяжёлый удар</p>
+        <p>• <b>L / C</b> — Блок (в момент удара = <b>Контратака / Parry</b>)</p>
+        <p>• <b>Space / Shift</b> — рывок | <b>U / Q</b> — Стенд</p>
+        <p>• <b>I / E</b> — Шквал | <b>O / R</b> — Пролом | <b>P / F</b> — Ультимейт</p>
+        <p>• <b>1</b> — Травяной чай (+HP) | <b>H</b> — Показать хитбоксы</p>
+        <button class="btn btn-secondary full-w" onclick="UI.toggleSubPanel('menu-main-panel')">НАЗАД</button>
+      </div>
+
+      <div id="menu-audio-panel" class="menu-stack hidden left">
+        <label>Музыка: <span id="vol-mus-lbl">50%</span></label>
+        <input id="vol-mus" type="range" min="0" max="100" value="50" oninput="Sound.setVolumes(this.value, null)" />
+        <label>Эффекты: <span id="vol-sfx-lbl">70%</span></label>
+        <input id="vol-sfx" type="range" min="0" max="100" value="70" oninput="Sound.setVolumes(null, this.value)" />
+        <div class="row-gap">
+          <button class="btn btn-secondary flex-1" onclick="SaveManager.exportToClipboard()">ЭКСПОРТ JSON</button>
+          <button class="btn btn-danger flex-1" onclick="Game.wipeSave()">СБРОС</button>
+        </div>
+        <button class="btn btn-secondary" onclick="UI.toggleSubPanel('menu-main-panel')">НАЗАД</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SKILL TREE -->
+  <div id="skills-overlay" class="overlay">
+    <div class="pixel-box modal-wide">
+      <div class="modal-header">
+        <div>
+          <h2>ДРЕВО НАВЫКОВ (ПРОБУЖДЕНИЕ ВО СНЕ)</h2>
+          <span class="hint-muted">Улучшения напрямую влияют на характеристики в бою</span>
+        </div>
+        <div class="row-gap">
+          <span class="c-gold bold">Очки: <span id="sk-points">0</span></span>
+          <button class="btn btn-secondary btn-sm" onclick="UI.resetSkills()">Сбросить</button>
+          <button class="btn btn-sm" onclick="UI.closeModal('skills-overlay')">ПРОСНУТЬСЯ</button>
+        </div>
+      </div>
+      <div class="tabs-row" id="skill-tabs">
+        <button class="tab-btn active" onclick="UI.selectSkillBranch('attack', this)">АТАКА</button>
+        <button class="tab-btn" onclick="UI.selectSkillBranch('defense', this)">ЗАЩИТА</button>
+        <button class="tab-btn" onclick="UI.selectSkillBranch('stand', this)">СТЕНД</button>
+        <button class="tab-btn" onclick="UI.selectSkillBranch('agility', this)">ЛОВКОСТЬ</button>
+      </div>
+      <div id="skills-grid" class="skills-grid"></div>
+      <div id="skills-summary" class="skills-summary"></div>
+    </div>
+  </div>
+
+  <!-- WARDROBE -->
+  <div id="wardrobe-overlay" class="overlay">
+    <div class="pixel-box modal-wide">
+      <div class="modal-header">
+        <div>
+          <h2>ГАРДЕРОБ И НАСТРОЙКА СТЕНДА</h2>
+          <span class="hint-muted">Смена облика обновляет спрайты в мире и бою</span>
+        </div>
+        <button class="btn btn-sm" onclick="UI.closeModal('wardrobe-overlay')">ЗАКРЫТЬ</button>
+      </div>
+      <div class="wardrobe-layout">
+        <div class="preview-panel">
+          <canvas id="wardrobe-preview" width="96" height="96"></canvas>
+          <div id="wardrobe-stand-badge" class="c-gold bold center-txt"></div>
+          <div id="wardrobe-stand-desc" class="hint-muted center-txt"></div>
+        </div>
+        <div>
+          <div class="tabs-row">
+            <button class="tab-btn active" onclick="UI.selectWardrobeTab('costumes', this)">КОСТЮМЫ</button>
+            <button class="tab-btn" onclick="UI.selectWardrobeTab('auras', this)">АУРА</button>
+            <button class="tab-btn" onclick="UI.selectWardrobeTab('stands', this)">СТЕНДЫ</button>
+          </div>
+          <div id="wardrobe-items" class="item-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FATE JOURNAL & INVENTORY -->
+  <div id="journal-overlay" class="overlay">
+    <div class="pixel-box modal-wide">
+      <div class="modal-header">
+        <h2>ЖУРНАЛ СУДЬБЫ И ИНВЕНТАРЬ</h2>
+        <button class="btn btn-sm" onclick="UI.closeModal('journal-overlay')">ЗАКРЫТЬ</button>
+      </div>
+      <div class="two-col">
+        <div>
+          <h3 class="sub-h3">Принятые решения</h3>
+          <div id="journal-entries" class="scroll-list"></div>
+        </div>
+        <div>
+          <h3 class="sub-h3">Инвентарь и Прогресс</h3>
+          <div id="inventory-list" class="col-gap"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSE -->
+  <div id="pause-overlay" class="overlay">
+    <div class="pixel-box pause-box">
+      <h2 class="mb-14">ПАУЗА</h2>
+      <div class="menu-stack full-w">
+        <button class="btn" onclick="UI.closeModal('pause-overlay')">ПРОДОЛЖИТЬ</button>
+        <button class="btn btn-secondary" onclick="Game.manualSave()">СОХРАНИТЬ ЛОКАЛЬНО</button>
+        <button class="btn btn-secondary" onclick="Game.teleportToLobby()">ВЕРНУТЬСЯ В ЛОББИ</button>
+        <button class="btn btn-danger" onclick="Game.returnToMainMenu()">В ГЛАВНОЕ МЕНЮ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
 </body>
 </html>
