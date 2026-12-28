@@ -3,7 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BIZARRE WORLD — Лобби</title>
+  <title>BIZARRE WORLD</title>
+  <!-- Чёткие пиксельные шрифты с полной поддержкой кириллицы -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Press+Start+2P&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="css/main.css" />
   <link rel="stylesheet" href="css/ui.css" />
 </head>
@@ -11,34 +18,55 @@
   <div id="game-stage">
     <canvas id="game-canvas" aria-label="Игровой экран BIZARRE WORLD"></canvas>
 
+    <!-- Верхний HUD -->
     <div id="hud" aria-live="polite">
       <div class="hud-panel hud-player">
         <div class="portrait-frame portrait-frame--sm">
           <canvas id="hud-portrait" width="32" height="32"></canvas>
         </div>
         <div class="hud-player__meta">
-          <div class="hud-player__name">Джотаро Куджо</div>
-          <div class="hud-player__sub">Зал Заката · Стартовая комната</div>
+          <div id="hud-player-name" class="hud-player__name">Джотаро Куджо</div>
+          <div id="hud-room-sub" class="hud-player__sub">Зал Заката · Лобби</div>
         </div>
       </div>
 
       <div class="hud-panel hud-lobby">
         <div class="hud-lobby__title">BIZARRE WORLD</div>
-        <div class="hud-lobby__status">
+        <div id="hud-lobby-status" class="hud-lobby__status">
           <span class="status-dot" aria-hidden="true"></span>
-          Лобби: 1 / 12 · локальный режим
+          Лобби: 1 / 12 · локально
+        </div>
+        <div class="hud-quick-actions">
+          <button type="button" id="btn-music" class="pixel-btn pixel-btn--xs" title="Музыка вкл/выкл">♪ ВКЛ</button>
+          <button type="button" id="btn-track" class="pixel-btn pixel-btn--xs pixel-btn--muted" title="Следующий трек">⏭ ТРЕК</button>
+          <span id="hud-music-title" class="hud-music-title">—</span>
         </div>
       </div>
     </div>
 
-    <div id="controls-bar">
-      <span class="key-hint"><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> Ходить</span>
-      <span class="key-sep" aria-hidden="true">·</span>
-      <span class="key-hint"><kbd>E</kbd> / <kbd>Пробел</kbd> Взаимодействовать</span>
-      <span class="key-sep" aria-hidden="true">·</span>
-      <span class="key-hint"><kbd>Esc</kbd> Закрыть окно</span>
+    <!-- Компактный чат лобби (подключается к реальному серверу Node.js) -->
+    <div id="chat-panel" class="chat-panel">
+      <div class="chat-header">
+        <span>ЧАТ ЛОББИ</span>
+        <button type="button" id="chat-toggle" class="pixel-btn pixel-btn--xs pixel-btn--muted">−</button>
+      </div>
+      <div id="chat-log" class="chat-log"></div>
+      <form id="chat-form" class="chat-form" autocomplete="off">
+        <input id="chat-input" type="text" maxlength="100" placeholder="Сообщение..." />
+        <button type="submit" class="pixel-btn pixel-btn--xs">↵</button>
+      </form>
     </div>
 
+    <!-- Нижняя строка управления -->
+    <div id="controls-bar">
+      <span class="key-hint"><kbd>WASD</kbd>/<kbd>↑↓←→</kbd> Ходить</span>
+      <span class="key-sep">·</span>
+      <span class="key-hint"><kbd>E</kbd>/<kbd>Пробел</kbd> Действие</span>
+      <span class="key-sep">·</span>
+      <span class="key-hint"><kbd>Esc</kbd> Закрыть</span>
+    </div>
+
+    <!-- Окно диалога в стиле Undertale с развилками -->
     <div id="dialogue-overlay" class="dialogue-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="dialogue-speaker">
       <div class="dialogue-box" id="dialogue-box">
         <div class="portrait-frame portrait-frame--lg">
@@ -50,6 +78,7 @@
             <span id="dialogue-role" class="dialogue-role"></span>
           </div>
           <p id="dialogue-text" class="dialogue-text"></p>
+          <div id="dialogue-choices" class="dialogue-choices hidden"></div>
           <div class="dialogue-footer">
             <span id="dialogue-counter" class="dialogue-counter"></span>
             <div class="dialogue-actions">
@@ -58,6 +87,17 @@
             </div>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- Универсальное модальное окно (выбор героя в комнате / выбор серии 1–5) -->
+    <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+      <div class="modal-box">
+        <div class="modal-header">
+          <span id="modal-title" class="modal-title"></span>
+          <button type="button" id="modal-close-btn" class="pixel-btn pixel-btn--xs pixel-btn--muted">✕ [Esc]</button>
+        </div>
+        <div id="modal-body" class="modal-body"></div>
       </div>
     </div>
 
