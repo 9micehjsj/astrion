@@ -48,7 +48,7 @@
       const renderer = window.BW.Renderer.create(canvas, envSprites, charSprites);
       const battle = window.BW.Battle.create(charSprites, audio);
 
-      const dialogue = window.BW.Dialogue.create((key) => {
+      const dialogue = window.BW.Dialogue.create(function (key) {
         if (charSprites[key]) return charSprites[key].portrait;
         if (envSprites.icons[key]) return envSprites.icons[key];
         return null;
@@ -74,24 +74,30 @@
         ctx.drawImage(charSprites[selectedChar].portrait, 0, 0, 32, 32);
         hudName.textContent = meta.name;
         hudSub.textContent = currentScene === "personal_room"
-          ? \`\${meta.roomTheme.label}\`
+          ? meta.roomTheme.label
           : currentScene === "battle" ? "Арена · HFTF Поединок" : "Зал Заката · Лобби";
-        const dot = hudStatus.querySelector(".status-dot");
-        hudStatus.innerHTML = \`<span class="status-dot\${network.isConnected() ? " online" : ""}"></span>\${network.getStatusText()}\`;
-        if (dot && network.isConnected()) dot.classList.add("online");
+
+        hudStatus.textContent = "";
+        const dot = document.createElement("span");
+        dot.className = "status-dot" + (network.isConnected() ? " online" : "");
+        dot.setAttribute("aria-hidden", "true");
+        hudStatus.appendChild(dot);
+        hudStatus.appendChild(document.createTextNode(network.getStatusText()));
+
         const ti = audio.getTrackInfo();
-        hudMusic.textContent = \`\${ti.title} · \${ti.section}\`;
+        hudMusic.textContent = ti.title + " · " + ti.section;
         btnMusic.textContent = audio.isMuted() ? "♪ ВЫКЛ" : "♪ ВКЛ";
       }
 
       function appendChat(msg) {
         const row = document.createElement("div");
         row.className = "chat-msg" + (msg.system ? " chat-msg--system" : "");
-        if (msg.system) row.textContent = \`* \${msg.text}\`;
-        else {
+        if (msg.system) {
+          row.textContent = "* " + msg.text;
+        } else {
           const name = document.createElement("span");
           name.className = "chat-msg__name";
-          name.textContent = \`\${msg.name}: \`;
+          name.textContent = msg.name + ": ";
           row.appendChild(name);
           row.appendChild(document.createTextNode(msg.text));
         }
@@ -102,25 +108,27 @@
       network.onChat(appendChat);
       network.onPlayerCount(updateHud);
       network.connect();
-      appendChat({ system: true, text: "Локальный режим активен. Чтобы включить онлайн на 12 игроков, запустите server/server.js." });
+      appendChat({
+        system: true,
+        text: "Локальный режим активен. Чтобы включить онлайн на 12 игроков, запустите server/server.js.",
+      });
 
-      chatToggle.addEventListener("click", () => {
+      chatToggle.addEventListener("click", function () {
         chatPanel.classList.toggle("collapsed");
         chatToggle.textContent = chatPanel.classList.contains("collapsed") ? "+" : "−";
       });
-      chatForm.addEventListener("submit", (e) => {
+      chatForm.addEventListener("submit", function (e) {
         e.preventDefault();
         audio.unlock();
         if (chatInput.value.trim()) network.sendChat(chatInput.value);
         chatInput.value = "";
         chatInput.blur();
       });
-      btnMusic.addEventListener("click", () => { audio.toggleMute(); updateHud(); });
-      btnTrack.addEventListener("click", () => { audio.nextTrack(); updateHud(); });
+      btnMusic.addEventListener("click", function () { audio.toggleMute(); updateHud(); });
+      btnTrack.addEventListener("click", function () { audio.nextTrack(); updateHud(); });
 
-      // Автоматическая разблокировка Web Audio при первом клике/нажатии
-      window.addEventListener("pointerdown", () => audio.unlock(), { once: true });
-      window.addEventListener("keydown", (e) => {
+      window.addEventListener("pointerdown", function () { audio.unlock(); }, { once: true });
+      window.addEventListener("keydown", function (e) {
         audio.unlock();
         if (dialogue.isOpen() && !isInputFocused()) {
           if (e.code === "ArrowUp" || e.code === "KeyW") dialogue.moveChoice(-1);
@@ -137,10 +145,25 @@
       }
       function closeModal() { modalOverlay.classList.add("hidden"); }
       modalCloseBtn.addEventListener("click", closeModal);
-      modalOverlay.addEventListener("click", (e) => { if (e.target === modalOverlay) closeModal(); });
+      modalOverlay.addEventListener("click", function (e) {
+        if (e.target === modalOverlay) closeModal();
+      });
+
+      function makeCardInfo(titleText, subText) {
+        const info = document.createElement("div");
+        const title = document.createElement("div");
+        title.className = "picker-card__name";
+        title.textContent = titleText;
+        const sub = document.createElement("div");
+        sub.className = "picker-card__sub";
+        sub.textContent = subText;
+        info.appendChild(title);
+        info.appendChild(sub);
+        return info;
+      }
 
       function openCharacterPicker() {
-        openModal("ВЫБОР ГЕРОЯ (ЧАСТЬ 3)", (body) => {
+        openModal("ВЫБОР ГЕРОЯ (ЧАСТЬ 3)", function (body) {
           const grid = document.createElement("div");
           grid.className = "picker-grid";
           for (const id of C.CHARACTER_ORDER) {
@@ -149,18 +172,17 @@
             card.type = "button";
             card.className = "picker-card" + (id === selectedChar ? " active" : "");
             const c = document.createElement("canvas");
-            c.width = 32; c.height = 32;
+            c.width = 32;
+            c.height = 32;
             const cctx = c.getContext("2d");
             cctx.imageSmoothingEnabled = false;
             cctx.drawImage(charSprites[id].portrait, 0, 0);
-            const info = document.createElement("div");
-            info.innerHTML = \`<div class="picker-card__name">\${meta.name}</div><div class="picker-card__sub">\${meta.standName} · \${meta.role}</div>\`;
             card.appendChild(c);
-            card.appendChild(info);
-            card.addEventListener("click", () => {
+            card.appendChild(makeCardInfo(meta.name, meta.standName + " · " + meta.role));
+            card.addEventListener("click", function () {
               selectedChar = id;
               player.spriteKey = id;
-              persistSave({ charId: selectedChar, completedEps: Array.from(completedEps), routeFlags });
+              persistSave({ charId: selectedChar, completedEps: Array.from(completedEps), routeFlags: routeFlags });
               audio.playSfx("confirm");
               if (currentScene === "personal_room") enterPersonalRoom();
               closeModal();
@@ -173,7 +195,7 @@
       }
 
       function openArenaPicker() {
-        openModal("АРЕНА HFTF · ВЫБЕРИ ПРОТИВНИКА", (body) => {
+        openModal("АРЕНА HFTF · ВЫБЕРИ ПРОТИВНИКА", function (body) {
           const grid = document.createElement("div");
           grid.className = "picker-grid";
           for (const id of C.CHARACTER_ORDER) {
@@ -182,20 +204,19 @@
             card.type = "button";
             card.className = "picker-card";
             const c = document.createElement("canvas");
-            c.width = 32; c.height = 32;
+            c.width = 32;
+            c.height = 32;
             const cctx = c.getContext("2d");
             cctx.imageSmoothingEnabled = false;
             cctx.drawImage(charSprites[id].portrait, 0, 0);
-            card.innerHTML = "";
-            const info = document.createElement("div");
-            info.innerHTML = \`<div class="picker-card__name">vs \${meta.shortName}</div><div class="picker-card__sub">\${meta.standName}</div>\`;
             card.appendChild(c);
-            card.appendChild(info);
-            card.addEventListener("click", () => {
+            card.appendChild(makeCardInfo("vs " + meta.shortName, meta.standName));
+            card.addEventListener("click", function () {
               closeModal();
-              startBattle({ arena: "lobby_pvp", playerId: selectedChar, enemyId: id, enemyName: meta.name, banner: "ДУЭЛЬ!" }, () => {
-                enterLobby();
-              });
+              startBattle(
+                { arena: "lobby_pvp", playerId: selectedChar, enemyId: id, enemyName: meta.name, banner: "ДУЭЛЬ!" },
+                function () { enterLobby(); }
+              );
             });
             grid.appendChild(card);
           }
@@ -204,7 +225,7 @@
       }
 
       function openStoryPicker() {
-        openModal("СЮЖЕТ · ЧАСТЬ 3 (СЕРИИ 1–5)", (body) => {
+        openModal("СЮЖЕТ · ЧАСТЬ 3 (СЕРИИ 1–5)", function (body) {
           const grid = document.createElement("div");
           grid.className = "picker-grid";
           for (const ep of window.BW.Story.EPISODES) {
@@ -212,10 +233,13 @@
             const card = document.createElement("button");
             card.type = "button";
             card.className = "picker-card" + (done ? " active" : "");
-            const info = document.createElement("div");
-            info.innerHTML = \`<div class="picker-card__name">Серия \${ep.num}: \${ep.title}</div><div class="picker-card__sub">\${ep.subtitle}\${done ? " · ★ ПРОЙДЕНО" : ""}</div>\`;
-            card.appendChild(info);
-            card.addEventListener("click", () => {
+            card.appendChild(
+              makeCardInfo(
+                "Серия " + ep.num + ": " + ep.title,
+                ep.subtitle + (done ? " · ★ ПРОЙДЕНО" : "")
+              )
+            );
+            card.addEventListener("click", function () {
               closeModal();
               playEpisode(ep);
             });
@@ -228,7 +252,10 @@
       function playDialogueSequence(seq, afterAll) {
         let i = 0;
         function step() {
-          if (i >= seq.length) { if (afterAll) afterAll(); return; }
+          if (i >= seq.length) {
+            if (afterAll) afterAll();
+            return;
+          }
           const item = seq[i++];
           dialogue.open({
             speaker: item.speaker,
@@ -246,7 +273,7 @@
       function playEpisode(ep) {
         audio.setMusicMode("story");
         updateHud();
-        playDialogueSequence(ep.intro, () => {
+        playDialogueSequence(ep.intro, function () {
           dialogue.open({
             speaker: ep.branch.speaker,
             role: ep.branch.role,
@@ -254,38 +281,44 @@
             voicePitch: ep.branch.pitch,
             voiceWave: ep.branch.wave,
             lines: ep.branch.lines,
-            choices: ep.branch.choices.map((ch) => ({
-              label: ch.label,
-              hint: ch.hint,
-              onSelect() {
-                routeFlags[ep.id] = ch.route;
-                playDialogueSequence(ch.reply, () => {
-                  startBattle({
-                    arena: ep.arena,
-                    playerId: selectedChar,
-                    enemyId: ep.enemyId,
-                    enemyHp: ep.enemyHp,
-                    enemyName: ep.enemyName,
-                    bonusDamage: ch.bonusDamage || 0,
-                    bonusHp: ch.bonusHp || 0,
-                    startMeter: ch.startMeter || 25,
-                    banner: \`СЕРИЯ \${ep.num}: В БОЙ!\`,
-                  }, (result) => {
-                    if (result === "win") {
-                      completedEps.add(ep.id);
-                      persistSave({ charId: selectedChar, completedEps: Array.from(completedEps), routeFlags });
-                    }
-                    enterLobby();
-                    dialogue.open({
-                      speaker: result === "win" ? "Победа!" : "Поражение",
-                      role: \`Серия \${ep.num}\`,
-                      portraitKey: result === "win" ? selectedChar : "door_story",
-                      lines: result === "win" ? ep.outro.win : ep.outro.lose,
+            choices: ep.branch.choices.map(function (ch) {
+              return {
+                label: ch.label,
+                hint: ch.hint,
+                onSelect: function () {
+                  routeFlags[ep.id] = ch.route;
+                  playDialogueSequence(ch.reply, function () {
+                    startBattle({
+                      arena: ep.arena,
+                      playerId: selectedChar,
+                      enemyId: ep.enemyId,
+                      enemyHp: ep.enemyHp,
+                      enemyName: ep.enemyName,
+                      bonusDamage: ch.bonusDamage || 0,
+                      bonusHp: ch.bonusHp || 0,
+                      startMeter: ch.startMeter || 25,
+                      banner: "СЕРИЯ " + ep.num + ": В БОЙ!",
+                    }, function (result) {
+                      if (result === "win") {
+                        completedEps.add(ep.id);
+                        persistSave({
+                          charId: selectedChar,
+                          completedEps: Array.from(completedEps),
+                          routeFlags: routeFlags,
+                        });
+                      }
+                      enterLobby();
+                      dialogue.open({
+                        speaker: result === "win" ? "Победа!" : "Поражение",
+                        role: "Серия " + ep.num,
+                        portraitKey: result === "win" ? selectedChar : "door_story",
+                        lines: result === "win" ? ep.outro.win : ep.outro.lose,
+                      });
                     });
                   });
-                });
-              },
-            })),
+                },
+              };
+            }),
           });
         });
       }
@@ -294,7 +327,7 @@
         currentScene = "battle";
         chatPanel.classList.add("hidden");
         updateHud();
-        battle.start(opts, (res) => {
+        battle.start(opts, function (res) {
           chatPanel.classList.remove("hidden");
           if (done) done(res);
         });
@@ -327,7 +360,6 @@
         updateHud();
       }
 
-      // Частицы (пылинки, брызги фонтана, искры камина и Абдула, пыль шагов)
       const particles = [];
       let pTimer = 0;
       for (let i = 0; i < 20; i++) {
@@ -339,7 +371,7 @@
         });
       }
       function spawnDust(x, y) {
-        particles.push({ kind: "dust", x, y, vx: (Math.random() - 0.5) * 14, vy: -7, life: 0, maxLife: 0.32, size: 2, color: "#ebd2a8", alpha: 0.65 });
+        particles.push({ kind: "dust", x: x, y: y, vx: (Math.random() - 0.5) * 14, vy: -7, life: 0, maxLife: 0.32, size: 2, color: "#ebd2a8", alpha: 0.65 });
         audio.playSfx("step");
       }
 
@@ -361,30 +393,39 @@
             else particles.splice(i, 1);
             continue;
           }
-          p.x += p.vx * dt; p.y += p.vy * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
           if (p.gravity) p.vy += p.gravity * dt;
           p.alpha = p.kind === "mote" ? Math.sin((p.life / p.maxLife) * Math.PI) * 0.5 : (1 - p.life / p.maxLife) * 0.85;
         }
       }
 
       function findNearest() {
-        let best = null, bestDist = Infinity;
+        let best = null;
+        let bestDist = Infinity;
         const npcs = currentScene === "lobby" ? lobbyNpcs : [];
         for (const n of npcs) {
           const d = Math.hypot(player.x - n.x, player.y - n.y);
           if (d <= n.interactRadius && d < bestDist) {
-            bestDist = d; best = { type: "npc", entity: n, label: n.name.split(" ")[0], promptX: n.x, promptY: n.y - 36 };
+            bestDist = d;
+            best = { type: "npc", entity: n, label: n.name.split(" ")[0], promptX: n.x, promptY: n.y - 36 };
           }
         }
         if (currentScene === "lobby") {
           for (const dr of activeMap.doors) {
             const d = Math.hypot(player.x - dr.interactX, player.y - dr.interactY);
-            if (d <= 48 && d < bestDist) { bestDist = d; best = { type: "door", entity: dr, label: dr.title, promptX: dr.interactX, promptY: 66 }; }
+            if (d <= 48 && d < bestDist) {
+              bestDist = d;
+              best = { type: "door", entity: dr, label: dr.title, promptX: dr.interactX, promptY: 66 };
+            }
           }
         }
         for (const obj of activeMap.interactables) {
           const d = Math.hypot(player.x - obj.x, player.y - obj.y);
-          if (d <= obj.radius && d < bestDist) { bestDist = d; best = { type: "obj", entity: obj, label: obj.title, promptX: obj.x, promptY: obj.promptY || obj.y - 24 }; }
+          if (d <= obj.radius && d < bestDist) {
+            bestDist = d;
+            best = { type: "obj", entity: obj, label: obj.title, promptX: obj.x, promptY: obj.promptY || obj.y - 24 };
+          }
         }
         return best;
       }
@@ -398,10 +439,13 @@
             : (player.y >= e.y ? "down" : "up");
           const meta = C.CHARACTER_META[e.spriteKey] || { voicePitch: 175, voiceWave: "square" };
           dialogue.open({
-            speaker: e.name, role: e.role, portraitKey: e.spriteKey,
-            voicePitch: meta.voicePitch, voiceWave: meta.voiceWave,
+            speaker: e.name,
+            role: e.role,
+            portraitKey: e.spriteKey,
+            voicePitch: meta.voicePitch,
+            voiceWave: meta.voiceWave,
             lines: e.getDialogue(e),
-            onClose() { e.facing = e.defaultFacing; },
+            onClose: function () { e.facing = e.defaultFacing; },
           });
         } else if (target.type === "door") {
           if (e.action === "story") openStoryPicker();
@@ -412,7 +456,7 @@
           audio.nextTrack();
           updateHud();
           const ti = audio.getTrackInfo();
-          appendChat({ system: true, text: \`Граммофон переключён: «\${ti.title}» (\${ti.section}).\` });
+          appendChat({ system: true, text: "Граммофон переключён: «" + ti.title + "» (" + ti.section + ")." });
         } else if (e.action === "pick_char") {
           openCharacterPicker();
         } else if (e.action === "exit_lobby") {
@@ -464,7 +508,7 @@
           player.moving = false;
         } else {
           input.consumeClose();
-          const colliders = activeMap.props.map((p) => p.collider).filter(Boolean);
+          const colliders = activeMap.props.map(function (p) { return p.collider; }).filter(Boolean);
           if (currentScene === "lobby") {
             for (const n of lobbyNpcs) colliders.push({ x: n.x - 6, y: n.y - 4, w: 12, h: 7 });
           }
@@ -474,9 +518,11 @@
           network.sendState({
             name: C.CHARACTER_META[selectedChar].shortName,
             charId: selectedChar,
-            room: currentScene === "personal_room" ? \`room_\${selectedChar}\` : "lobby",
-            x: Math.round(player.x), y: Math.round(player.y),
-            facing: player.facing, moving: player.moving,
+            room: currentScene === "personal_room" ? "room_" + selectedChar : "lobby",
+            x: Math.round(player.x),
+            y: Math.round(player.y),
+            facing: player.facing,
+            moving: player.moving,
           });
           camera.update(dt, player.x, player.y);
           updateParticles(dt);
@@ -484,10 +530,10 @@
             map: activeMap,
             isPersonal: currentScene === "personal_room",
             camera: camera.state,
-            player,
+            player: player,
             npcs: currentScene === "lobby" ? lobbyNpcs : [],
             remotes: currentScene === "lobby" ? network.getRemotePlayers("lobby") : [],
-            particles,
+            particles: particles,
             nearestInteract: nearest,
             time: elapsed,
             dialogueOpen: false,
@@ -502,10 +548,10 @@
           map: activeMap,
           isPersonal: currentScene === "personal_room",
           camera: camera.state,
-          player,
+          player: player,
           npcs: currentScene === "lobby" ? lobbyNpcs : [],
           remotes: currentScene === "lobby" ? network.getRemotePlayers("lobby") : [],
-          particles,
+          particles: particles,
           nearestInteract: null,
           time: elapsed,
           dialogueOpen: true,
@@ -513,11 +559,19 @@
         requestAnimationFrame(loop);
       }
 
-      window.BW.getDebugState = () => ({ scene: currentScene, charId: selectedChar, completedEps: Array.from(completedEps), routeFlags, online: network.isConnected() });
+      window.BW.getDebugState = function () {
+        return {
+          scene: currentScene,
+          charId: selectedChar,
+          completedEps: Array.from(completedEps),
+          routeFlags: routeFlags,
+          online: network.isConnected(),
+        };
+      };
       requestAnimationFrame(loop);
     } catch (err) {
       console.error(err);
-      showError(\`Ошибка запуска BIZARRE WORLD: \${err.message}\`);
+      showError("Ошибка запуска BIZARRE WORLD: " + err.message);
     }
   }
 
