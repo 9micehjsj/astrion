@@ -3,6 +3,17 @@
 
   window.BW = window.BW || {};
 
+  const STAND_META = {
+    star_platinum:{id:"star_platinum",name:"Star Platinum",shortName:"Star Platinum",role:"Сверхскорость · ОРА",color:"#7e57c2",accent:"#60e8d2",specialName:"Ора-Барраж",superName:"Звёздный Пролом",projType:"star_wave",bonusPower:2,bonusSpeed:6,bonusRange:4},
+    hermit_purple:{id:"hermit_purple",name:"Hermit Purple",shortName:"Hermit Purple",role:"Хамон · Лозы",color:"#c052e0",accent:"#ffe073",specialName:"Хлыст Хамона",superName:"Овердрайв!",projType:"vine",bonusPower:0,bonusSpeed:2,bonusRange:12},
+    magicians_red:{id:"magicians_red",name:"Magician's Red",shortName:"Magician's Red",role:"Пламя · Снаряды",color:"#ff5c24",accent:"#ffcf4d",specialName:"Кроссфайер Харрикейн",superName:"Анк Пламени",projType:"fire_ankh",bonusPower:2,bonusSpeed:0,bonusRange:8},
+    hierophant_green:{id:"hierophant_green",name:"Hierophant Green",shortName:"Hierophant",role:"Зонинг · Изумруды",color:"#38d97c",accent:"#ffe1f0",specialName:"Изумрудный Всплеск",superName:"20-метровый Барьер",projType:"emerald",bonusPower:0,bonusSpeed:4,bonusRange:14},
+    silver_chariot:{id:"silver_chariot",name:"Silver Chariot",shortName:"Silver Chariot",role:"Клинок · Рывок",color:"#cdddf7",accent:"#5b89e0",specialName:"Шквал Выпадов",superName:"Падающая Звезда",projType:"rapier",bonusPower:1,bonusSpeed:12,bonusRange:10},
+    the_fool:{id:"the_fool",name:"The Fool",shortName:"The Fool",role:"Песок · Броня",color:"#e6b868",accent:"#9e6b2e",specialName:"Песчаная Волна",superName:"Буря Пустыни",projType:"sand",bonusPower:1,bonusSpeed:10,bonusRange:2},
+    the_world:{id:"the_world",name:"The World",shortName:"The World",role:"Ножи · Остановка времени",color:"#ffd13b",accent:"#47b55a",specialName:"Веер Ножей",superName:"МУДА-Шквал!",projType:"knife",bonusPower:3,bonusSpeed:6,bonusRange:6},
+    tower_of_gray:{id:"tower_of_gray",name:"Tower of Gray",shortName:"Tower of Gray",role:"Молниеносный босс",color:"#ff5a36",accent:"#3d3336",specialName:"Жало-Молния",superName:"Кровавое Пике",projType:"rapier",bonusPower:1,bonusSpeed:16,bonusRange:4}
+  };
+
   const CHARACTER_META = {
     jotaro: {
       id: "jotaro",
@@ -221,6 +232,23 @@
     CHARACTER_ORDER: ["jotaro", "joseph", "avdol", "kakyoin", "polnareff", "iggy", "dio"],
     CHARACTER_META,
 
+    STAND_META,
+    STAND_ORDER: ["star_platinum","hermit_purple","magicians_red","hierophant_green","silver_chariot","the_fool","the_world"],
+    UPGRADES: [
+      {id:"hp",name:"Живучесть",desc:"+14 макс. HP за уровень в каждом бою.",maxLevel:5,baseCost:80,costStep:70,perLevel:14},
+      {id:"power",name:"Сила удара",desc:"+2 к базовому урону кулаков и Стенда.",maxLevel:5,baseCost:90,costStep:80,perLevel:2},
+      {id:"speed",name:"Реакция",desc:"+10 к скорости передвижения на арене.",maxLevel:5,baseCost:75,costStep:65,perLevel:10},
+      {id:"meter",name:"Поток Стенда",desc:"+20% к скорости накопления шкалы Super/MAX.",maxLevel:5,baseCost:85,costStep:75,perLevel:20}
+    ],
+    SKILLS: [
+      {id:"ora_rush",name:"Шквал Ора-Ударов",slot:"passive",desc:"Повышает урон спецударов [L/C] и ультов [U/B].",cost:120,upgradeBase:100,upgradeStep:90,maxLevel:5,keyHint:"Пассив · [L/C]"},
+      {id:"iron_guard",name:"Стальной Блок",slot:"passive",desc:"Усиленный блок [S]: меньше урона и больше заряда.",cost:100,upgradeBase:90,upgradeStep:80,maxLevel:5,keyHint:"Пассив · [S]"},
+      {id:"second_wind",name:"Второе Дыхание",slot:"passive",desc:"Восстанавливает HP после успешных комбо от 3 ударов.",cost:150,upgradeBase:120,upgradeStep:100,maxLevel:5,keyHint:"Пассив · Комбо"},
+      {id:"stand_surge",name:"Вспышка Воли",slot:"passive",desc:"Даёт стартовый заряд шкалы Super при начале раунда.",cost:130,upgradeBase:100,upgradeStep:85,maxLevel:5,keyHint:"Пассив · Старт"},
+      {id:"time_stop",name:"Остановка Времени",slot:"active",desc:"Клавиша [T/I]: замораживает врага на 2+ сек (стоит 45 шкалы).",cost:220,upgradeBase:150,upgradeStep:120,maxLevel:5,keyHint:"Актив · [T / I]"}
+    ],
+    ARENA_LIST: [{id:"mansion",name:"Особняк DIO"},{id:"cairo_night",name:"Ночной Каир"},{id:"terrace",name:"Терраса Гонконга"},{id:"courtyard",name:"Школьный двор"},{id:"jail",name:"Токийская тюрьма"},{id:"fire_cell",name:"Горящая камера"},{id:"plane",name:"Ночной рейс"}],
+
     PLAYER: {
       SPAWN_X: 384,
       SPAWN_Y: 396,
@@ -239,7 +267,7 @@
     },
 
     DIALOGUE: {
-      CHARS_PER_SEC: 42,
+      CHARS_PER_SEC: 46,
     },
 
     PALETTE: {
