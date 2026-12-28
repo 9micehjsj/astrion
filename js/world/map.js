@@ -15,10 +15,7 @@
     ],
     wallPillars: [32, 156, 300, 450, 594, 718],
     wallSconces: [
-      { x: 66, y: 20 },
-      { x: 328, y: 20 },
-      { x: 428, y: 20 },
-      { x: 690, y: 20 },
+      { x: 66, y: 20 }, { x: 328, y: 20 }, { x: 428, y: 20 }, { x: 690, y: 20 },
     ],
     wallDecor: [
       { kind: "grandWindow", x: 352, y: 0, w: 64, h: 64 },
@@ -26,54 +23,22 @@
       { kind: "bulletinBoard", x: 540, y: 10, w: 48, h: 36 },
     ],
     doors: [
-      { id: "door_story", variant: "story", label: "СЮЖЕТ", action: "story", x: 92, y: 4, w: 56, h: 60, interactX: 120, interactY: 70, title: "Сюжет · Часть 3" },
+      { id: "door_story", variant: "story", label: "СЮЖЕТ", action: "story", x: 92, y: 4, w: 56, h: 60, interactX: 120, interactY: 70, title: "Сюжет · Серии 1–10" },
       {
         id: "door_roguelike", variant: "roguelike", label: "РОГАЛИК", action: "closed",
         x: 234, y: 4, w: 56, h: 60, interactX: 262, interactY: 70, title: "Проход Рогалика",
         role: "В разработке", icon: "door_roguelike",
-        lines: [
-          "Процедурные комнаты рогалика с торговцами и случайными боссами запланированы на следующий этап.",
-          "Сейчас работают: лобби, личная комната (зеркало + прокачка у кровати), сюжет (серии 1–5 с тюрьмой и развилками) и HFTF-арена!",
-        ],
+        lines: ["Процедурный режим рогалика запланирован на следующий этап.", "Сейчас доступны: 10 сюжетных серий Части 3, арена HFTF, личная комната (зеркало + приёмы + прокачка у кровати)."],
       },
       { id: "door_pvp", variant: "pvp", label: "БОЙ / PvP", action: "arena", x: 478, y: 4, w: 56, h: 60, interactX: 506, interactY: 70, title: "Арена (HFTF)" },
       { id: "door_personal", variant: "personal", label: "КОМНАТА", action: "personal", x: 620, y: 4, w: 56, h: 60, interactX: 648, interactY: 70, title: "Личная Комната" },
     ],
     interactables: [
-      {
-        id: "obj_fountain", title: "Центральный Фонтан", role: "Зал Заката", icon: "fountain",
-        x: 384, y: 256, radius: 74, promptY: 202,
-        lines: [
-          "Тёплые блики скользят по воде под сводами Зала Заката.",
-          "Говорят, каждый, кто бросит сюда монетку, найдёт верных спутников на пути в Каир.",
-        ],
-      },
-      {
-        id: "obj_board", title: "Доска объявлений", role: "Сводка лобби", icon: "board",
-        x: 564, y: 68, radius: 48, promptY: 58,
-        lines: [
-          "«Зал Заката вмещает до 12 игроков (локальный сервер: node server/server.js).»",
-          "«В личной комнате: у зеркала — выбор персонажа и Стенда, у кровати — прокачка и покупка скиллов!»",
-          "«Переключение треков и громкость музыки перенесены в кнопку ⚙ НАСТРОЙКИ в правом верхнем углу.»",
-        ],
-      },
+      { id: "obj_fountain", title: "Центральный Фонтан", role: "Зал Заката", icon: "fountain", x: 384, y: 256, radius: 74, promptY: 202, lines: ["Тёплые блики скользят по воде под сводами Зала Заката.", "Впереди 10 серий пути в Каир — вплоть до Особняка DIO!"] },
+      { id: "obj_board", title: "Доска объявлений", role: "Сводка лобби", icon: "board", x: 564, y: 68, radius: 48, promptY: 58, lines: ["«В личной комнате: зеркало — герой, Стенд и список всех приёмов!»", "«У кровати — прокачка героя и покупка/улучшение скиллов.»", "«Кнопка ⚙ НАСТРОЙКИ (или клавиша P) — громкость и треки.»"] },
       { id: "obj_gramophone", title: "Граммофон", role: "Смена музыки", icon: "gramophone", x: 708, y: 214, radius: 52, promptY: 184, action: "next_track" },
-      {
-        id: "obj_display", title: "Витрина реликвий", role: "Музей зала", icon: "display",
-        x: 503, y: 396, radius: 52, promptY: 374,
-        lines: [
-          "Под стеклом покоятся Каменная Маска и древняя Золотая Стрела.",
-          "На табличке выведено: «Судьба сама находит тех, кто готов шагнуть навстречу приключению.»",
-        ],
-      },
-      {
-        id: "obj_bar", title: "Чайный бар", role: "Отдых", icon: "fountain",
-        x: 243, y: 390, radius: 54, promptY: 368,
-        lines: [
-          "Аромат свежего чёрного чая и горячего эспрессо заполняет весь юго-западный угол.",
-          "Отличное место перевести дух между поединками на арене!",
-        ],
-      },
+      { id: "obj_display", title: "Витрина реликвий", role: "Музей зала", icon: "display", x: 503, y: 396, radius: 52, promptY: 374, lines: ["Под стеклом покоятся Каменная Маска и древняя Золотая Стрела."] },
+      { id: "obj_bar", title: "Чайный бар", role: "Отдых", icon: "fountain", x: 243, y: 390, radius: 54, promptY: 368, lines: ["Горячий чай и эспрессо между боями на арене!"] },
     ],
     props: [
       { id: "fountain", type: "fountain", anchorX: 384, anchorY: 274, drawOffsetX: -58, drawOffsetY: -68, collider: { x: 332, y: 218, w: 104, h: 48 }, shadow: { cx: 384, cy: 264, rx: 58, ry: 22 } },
@@ -154,8 +119,8 @@
         { id: "plant_pr2", type: "plant", variant: 1, anchorX: 461, anchorY: 288, drawOffsetX: -12, drawOffsetY: -29, collider: { x: 452, y: 276, w: 18, h: 12 }, shadow: { cx: 461, cy: 287, rx: 10, ry: 4 } },
       ],
       interactables: [
-        { id: "pr_mirror", title: "Зеркало (Герой и Стенд)", role: "Выбор персонажа и Стенда", icon: "mirror", x: 303, y: 92, radius: 58, promptY: 56, action: "pick_char" },
-        { id: "pr_bed", title: "Кровать (Прокачка и Скиллы)", role: "Улучшения и магазин", icon: "door_personal", x: 77, y: 128, radius: 58, promptY: 96, action: "open_upgrades" },
+        { id: "pr_mirror", title: "Зеркало (Герой / Стенд / Приёмы)", role: "Смена бойца", icon: "mirror", x: 303, y: 92, radius: 58, promptY: 56, action: "pick_char" },
+        { id: "pr_bed", title: "Кровать (Прокачка и Скиллы)", role: "Магазин", icon: "door_personal", x: 77, y: 128, radius: 58, promptY: 96, action: "open_upgrades" },
         { id: "pr_gramo", title: "Граммофон", role: "Сменить трек", icon: "gramophone", x: 410, y: 282, radius: 50, promptY: 256, action: "next_track" },
         { id: "pr_exit", title: "В лобби", role: "Выход", icon: "door_story", x: 256, y: 310, radius: 48, promptY: 292, action: "exit_lobby" },
       ],
@@ -171,16 +136,8 @@
     if (epId === "ep1" || epId === "ep2") {
       const burning = epId === "ep2";
       return {
-        width: 512, height: 352, isStory: true,
-        storyKind: burning ? "fire_cell" : "jail",
-        theme: {
-          label: burning ? "Пылающая камера" : "Токийская тюрьма · Камера №4",
-          wallMain: burning ? "#4a2420" : "#2f3342",
-          wallTrim: burning ? "#7a3921" : "#4a5063",
-          floorA: burning ? "#472c2a" : "#414554",
-          floorB: burning ? "#3b2321" : "#353947",
-          rugMain: "#5e2524", rugTrim: "#c99642",
-        },
+        width: 512, height: 352, isStory: true, storyKind: burning ? "fire_cell" : "jail",
+        theme: { label: burning ? "Пылающая камера" : "Токийская тюрьма · Камера №4", wallMain: burning ? "#4a2420" : "#2f3342", wallTrim: burning ? "#7a3921" : "#4a5063", floorA: burning ? "#472c2a" : "#414554", floorB: burning ? "#3b2321" : "#353947" },
         bounds: { minX: 100, maxX: 412, minY: 74, maxY: 160 },
         bars: { y: 168, xStart: 92, xEnd: 420 },
         carpets: [], doors: [], interactables: [],
@@ -193,24 +150,15 @@
           { id: "cell_plant", type: "candelabra", anchorX: 400, anchorY: 280, drawOffsetX: -18, drawOffsetY: -30, collider: null, shadow: { cx: 400, cy: 278, rx: 16, ry: 5 } },
         ],
         lights: burning
-          ? [
-              { x: 256, y: 210, radius: 180, color: "255, 110, 32", alpha: 0.34 },
-              { x: 140, y: 150, radius: 110, color: "255, 150, 48", alpha: 0.28 },
-              { x: 370, y: 150, radius: 110, color: "255, 92, 32", alpha: 0.28 },
-            ]
-          : [
-              { x: 256, y: 132, radius: 115, color: "170, 200, 255", alpha: 0.2 },
-              { x: 72, y: 226, radius: 85, color: "255, 178, 72", alpha: 0.24 },
-              { x: 440, y: 226, radius: 85, color: "255, 178, 72", alpha: 0.24 },
-            ],
+          ? [{ x: 256, y: 210, radius: 180, color: "255, 110, 32", alpha: 0.34 }]
+          : [{ x: 256, y: 132, radius: 115, color: "170, 200, 255", alpha: 0.2 }, { x: 72, y: 226, radius: 85, color: "255, 178, 72", alpha: 0.24 }, { x: 440, y: 226, radius: 85, color: "255, 178, 72", alpha: 0.24 }],
       };
     }
     if (epId === "ep3") {
       return {
         width: 512, height: 352, isStory: true, storyKind: "courtyard",
         theme: { label: "Школьный двор Токио", wallMain: "#c46d3d", wallTrim: "#87472a", floorA: "#b5916b", floorB: "#a6805a" },
-        bounds: { minX: 48, maxX: 464, minY: 96, maxY: 296 },
-        carpets: [], doors: [], interactables: [],
+        bounds: { minX: 48, maxX: 464, minY: 96, maxY: 296 }, carpets: [], doors: [], interactables: [],
         props: [
           { id: "cy_p1", type: "plant", variant: 0, anchorX: 88, anchorY: 112, drawOffsetX: -12, drawOffsetY: -29, collider: null, shadow: { cx: 88, cy: 111, rx: 10, ry: 4 } },
           { id: "cy_p2", type: "plant", variant: 1, anchorX: 424, anchorY: 112, drawOffsetX: -12, drawOffsetY: -29, collider: null, shadow: { cx: 424, cy: 111, rx: 10, ry: 4 } },
@@ -225,36 +173,88 @@
         width: 512, height: 352, isStory: true, storyKind: "plane",
         theme: { label: "Ночной рейс в Каир", wallMain: "#242240", wallTrim: "#464270", floorA: "#2b2942", floorB: "#232138" },
         bounds: { minX: 60, maxX: 452, minY: 108, maxY: 288 },
-        carpets: [{ x: 222, y: 68, w: 68, h: 248, style: "runner" }],
-        doors: [], interactables: [],
+        carpets: [{ x: 222, y: 68, w: 68, h: 248, style: "runner" }], doors: [], interactables: [],
         props: [
           { id: "pl_s1", type: "sofa", anchorX: 114, anchorY: 158, drawOffsetX: -34, drawOffsetY: -36, collider: null, shadow: { cx: 114, cy: 156, rx: 32, ry: 6 } },
           { id: "pl_s2", type: "sofa", anchorX: 398, anchorY: 158, drawOffsetX: -34, drawOffsetY: -36, collider: null, shadow: { cx: 398, cy: 156, rx: 32, ry: 6 } },
           { id: "pl_s3", type: "sofa", anchorX: 114, anchorY: 244, drawOffsetX: -34, drawOffsetY: -36, collider: null, shadow: { cx: 114, cy: 242, rx: 32, ry: 6 } },
           { id: "pl_s4", type: "sofa", anchorX: 398, anchorY: 244, drawOffsetX: -34, drawOffsetY: -36, collider: null, shadow: { cx: 398, cy: 242, rx: 32, ry: 6 } },
         ],
-        lights: [
-          { x: 256, y: 120, radius: 130, color: "160, 175, 255", alpha: 0.22 },
-          { x: 256, y: 240, radius: 120, color: "255, 110, 72", alpha: 0.16 },
-        ],
+        lights: [{ x: 256, y: 120, radius: 130, color: "160, 175, 255", alpha: 0.22 }],
       };
     }
+    if (epId === "ep5") {
+      return {
+        width: 512, height: 352, isStory: true, storyKind: "terrace",
+        theme: { label: "Огненная терраса Гонконга", wallMain: "#8c2b26", wallTrim: "#d97c30", floorA: "#6e3e33", floorB: "#5c3329" },
+        bounds: { minX: 48, maxX: 464, minY: 100, maxY: 294 },
+        carpets: [{ x: 186, y: 164, w: 140, h: 90, style: "custom", main: "#7d1c22", trim: "#f5c654" }], doors: [], interactables: [],
+        props: [
+          { id: "tr_l1", type: "candelabra", anchorX: 98, anchorY: 146, drawOffsetX: -18, drawOffsetY: -30, collider: null, shadow: { cx: 98, cy: 144, rx: 16, ry: 5 } },
+          { id: "tr_l2", type: "candelabra", anchorX: 414, anchorY: 146, drawOffsetX: -18, drawOffsetY: -30, collider: null, shadow: { cx: 414, cy: 144, rx: 16, ry: 5 } },
+        ],
+        lights: [{ x: 256, y: 130, radius: 170, color: "255, 130, 56", alpha: 0.28 }],
+      };
+    }
+    if (epId === "ep6" || epId === "ep7") {
+      const ghost = epId === "ep7";
+      return {
+        width: 512, height: 352, isStory: true, storyKind: "ship",
+        theme: {
+          label: ghost ? "Корабль-призрак Strength" : "Палуба в Индийском океане",
+          wallMain: ghost ? "#232a36" : "#1c4a75", wallTrim: ghost ? "#5c687d" : "#785334",
+          floorA: ghost ? "#3d4654" : "#805532", floorB: ghost ? "#313845" : "#6e4627",
+        },
+        bounds: { minX: 48, maxX: 464, minY: 100, maxY: 294 }, carpets: [], doors: [], interactables: [],
+        props: [
+          { id: "sh_l1", type: "lantern", anchorX: 96, anchorY: 146, drawOffsetX: -9, drawOffsetY: -31, collider: null, shadow: { cx: 96, cy: 145, rx: 9, ry: 4 } },
+          { id: "sh_l2", type: "lantern", anchorX: 416, anchorY: 146, drawOffsetX: -9, drawOffsetY: -31, collider: null, shadow: { cx: 416, cy: 145, rx: 9, ry: 4 } },
+          { id: "sh_g", type: "globeStand", anchorX: 96, anchorY: 258, drawOffsetX: -12, drawOffsetY: -29, collider: null, shadow: { cx: 96, cy: 256, rx: 11, ry: 5 } },
+        ],
+        lights: [{ x: 256, y: 120, radius: 170, color: ghost ? "170, 200, 240" : "130, 210, 255", alpha: 0.24 }],
+      };
+    }
+    if (epId === "ep8") {
+      return {
+        width: 512, height: 352, isStory: true, storyKind: "hotel",
+        theme: { label: "Отель Сингапура · Номер", wallMain: "#4d2738", wallTrim: "#d9b059", floorA: "#522f2b", floorB: "#422421" },
+        bounds: { minX: 48, maxX: 464, minY: 100, maxY: 294 },
+        carpets: [{ x: 160, y: 148, w: 192, h: 120, style: "custom", main: "#8a2232", trim: "#f5c654" }], doors: [], interactables: [],
+        props: [
+          { id: "ht_b", type: "bed", anchorX: 92, anchorY: 136, drawOffsetX: -30, drawOffsetY: -44, collider: null, shadow: { cx: 92, cy: 134, rx: 28, ry: 6 } },
+          { id: "ht_m", type: "mirror", anchorX: 256, anchorY: 96, drawOffsetX: -18, drawOffsetY: -44, collider: null, shadow: { cx: 256, cy: 94, rx: 16, ry: 5 } },
+          { id: "ht_l", type: "teaLamp", anchorX: 416, anchorY: 142, drawOffsetX: -10, drawOffsetY: -24, collider: null, shadow: { cx: 416, cy: 140, rx: 10, ry: 4 } },
+        ],
+        lights: [{ x: 256, y: 140, radius: 150, color: "255, 190, 110", alpha: 0.22 }],
+      };
+    }
+    if (epId === "ep9") {
+      return {
+        width: 512, height: 352, isStory: true, storyKind: "cablecar",
+        theme: { label: "Канатная дорога Сингапура", wallMain: "#2b2f59", wallTrim: "#f5c654", floorA: "#424159", floorB: "#36354a" },
+        bounds: { minX: 96, maxX: 416, minY: 104, maxY: 274 }, carpets: [], doors: [], interactables: [],
+        props: [
+          { id: "cc_b1", type: "bench", anchorX: 130, anchorY: 148, drawOffsetX: -28, drawOffsetY: -26, collider: null, shadow: { cx: 130, cy: 146, rx: 28, ry: 6 } },
+          { id: "cc_b2", type: "bench", anchorX: 382, anchorY: 148, drawOffsetX: -28, drawOffsetY: -26, collider: null, shadow: { cx: 382, cy: 146, rx: 28, ry: 6 } },
+        ],
+        lights: [{ x: 256, y: 120, radius: 160, color: "255, 220, 100", alpha: 0.24 }],
+      };
+    }
+    // Серия 10: Особняк DIO в Каире
     return {
-      width: 512, height: 352, isStory: true, storyKind: "terrace",
-      theme: { label: "Огненная терраса Гонконга", wallMain: "#8c2b26", wallTrim: "#d97c30", floorA: "#6e3e33", floorB: "#5c3329" },
+      width: 512, height: 352, isStory: true, storyKind: "mansion_story",
+      theme: { label: "Каир · Особняк DIO", wallMain: "#2b1330", wallTrim: "#f5c74c", floorA: "#2a203b", floorB: "#20172e" },
       bounds: { minX: 48, maxX: 464, minY: 100, maxY: 294 },
-      carpets: [{ x: 186, y: 164, w: 140, h: 90, style: "custom", main: "#7d1c22", trim: "#f5c654" }],
-      doors: [], interactables: [],
+      carpets: [{ x: 210, y: 68, w: 92, h: 248, style: "runner" }], doors: [], interactables: [],
       props: [
-        { id: "tr_l1", type: "candelabra", anchorX: 98, anchorY: 146, drawOffsetX: -18, drawOffsetY: -30, collider: null, shadow: { cx: 98, cy: 144, rx: 16, ry: 5 } },
-        { id: "tr_l2", type: "candelabra", anchorX: 414, anchorY: 146, drawOffsetX: -18, drawOffsetY: -30, collider: null, shadow: { cx: 414, cy: 144, rx: 16, ry: 5 } },
-        { id: "tr_f1", type: "lantern", anchorX: 98, anchorY: 266, drawOffsetX: -9, drawOffsetY: -31, collider: null, shadow: { cx: 98, cy: 264, rx: 9, ry: 4 } },
-        { id: "tr_f2", type: "lantern", anchorX: 414, anchorY: 266, drawOffsetX: -9, drawOffsetY: -31, collider: null, shadow: { cx: 414, cy: 264, rx: 9, ry: 4 } },
+        { id: "mn_c1", type: "candelabra", anchorX: 120, anchorY: 148, drawOffsetX: -18, drawOffsetY: -30, collider: null, shadow: { cx: 120, cy: 146, rx: 16, ry: 5 } },
+        { id: "mn_c2", type: "candelabra", anchorX: 392, anchorY: 148, drawOffsetX: -18, drawOffsetY: -30, collider: null, shadow: { cx: 392, cy: 146, rx: 16, ry: 5 } },
+        { id: "mn_d", type: "displayCase", anchorX: 256, anchorY: 112, drawOffsetX: -24, drawOffsetY: -34, collider: null, shadow: { cx: 256, cy: 110, rx: 24, ry: 6 } },
       ],
       lights: [
-        { x: 256, y: 130, radius: 170, color: "255, 130, 56", alpha: 0.28 },
-        { x: 98, y: 126, radius: 75, color: "255, 192, 82", alpha: 0.24 },
-        { x: 414, y: 126, radius: 75, color: "255, 192, 82", alpha: 0.24 },
+        { x: 120, y: 126, radius: 92, color: "255, 190, 68", alpha: 0.3 },
+        { x: 392, y: 126, radius: 92, color: "255, 190, 68", alpha: 0.3 },
+        { x: 256, y: 200, radius: 130, color: "170, 96, 255", alpha: 0.18 },
       ],
     };
   }
