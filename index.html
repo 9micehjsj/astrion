@@ -27,6 +27,7 @@
         <div class="hud-player__meta">
           <div id="hud-player-name" class="hud-player__name">Джотаро Куджо</div>
           <div id="hud-room-sub" class="hud-player__sub">Зал Заката · Лобби</div>
+          <div id="hud-stand-sub" class="hud-player__stand">Стенд: Star Platinum</div>
         </div>
       </div>
 
@@ -37,9 +38,8 @@
           Лобби: 1 / 12 · локально
         </div>
         <div class="hud-quick-actions">
-          <button type="button" id="btn-music" class="pixel-btn pixel-btn--xs" title="Музыка вкл/выкл">♪ ВКЛ</button>
-          <button type="button" id="btn-track" class="pixel-btn pixel-btn--xs pixel-btn--muted" title="Следующий трек">⏭ ТРЕК</button>
-          <span id="hud-music-title" class="hud-music-title">—</span>
+          <span id="hud-coins" class="hud-coins-badge" title="Монеты для прокачки у кровати">★ 200</span>
+          <button type="button" id="btn-settings" class="pixel-btn pixel-btn--xs pixel-btn--muted" title="Настройки музыки и игры">⚙ НАСТРОЙКИ</button>
         </div>
       </div>
     </div>
@@ -70,7 +70,7 @@
     <div id="dialogue-overlay" class="dialogue-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="dialogue-speaker">
       <div class="dialogue-box" id="dialogue-box">
         <div class="portrait-frame portrait-frame--lg">
-          <canvas id="dialogue-portrait" width="32" height="32"></canvas>
+          <canvas id="dialogue-portrait" width="48" height="48"></canvas>
         </div>
         <div class="dialogue-body">
           <div class="dialogue-header">
@@ -90,7 +90,7 @@
       </div>
     </div>
 
-    <!-- Универсальное модальное окно (выбор героя в комнате / выбор серии 1–5) -->
+    <!-- Универсальное модальное окно (зеркало перс/стенд, кровать прокачка/скиллы, сюжет, арена) -->
     <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
       <div class="modal-box">
         <div class="modal-header">
@@ -98,6 +98,52 @@
           <button type="button" id="modal-close-btn" class="pixel-btn pixel-btn--xs pixel-btn--muted">✕ [Esc]</button>
         </div>
         <div id="modal-body" class="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Окно настроек (переключение музыки, громкость музыки и SFX) -->
+    <div id="settings-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-box modal-box--sm">
+        <div class="modal-header">
+          <span id="settings-title" class="modal-title">⚙ НАСТРОЙКИ</span>
+          <button type="button" id="settings-close-btn" class="pixel-btn pixel-btn--xs pixel-btn--muted">✕ [Esc]</button>
+        </div>
+        <div class="settings-grid">
+          <div class="settings-block">
+            <div class="settings-label-row">
+              <span class="settings-label">Музыка</span>
+              <button type="button" id="settings-music-toggle" class="pixel-btn pixel-btn--xs">♪ ВКЛ</button>
+            </div>
+            <label class="settings-slider-row" for="settings-music-vol">
+              <span>Громкость музыки</span>
+              <span id="settings-music-vol-val" class="settings-val">75%</span>
+            </label>
+            <input id="settings-music-vol" class="pixel-slider" type="range" min="0" max="100" step="1" value="75" />
+
+            <label class="settings-slider-row" for="settings-sfx-vol">
+              <span>Громкость эффектов (SFX)</span>
+              <span id="settings-sfx-vol-val" class="settings-val">80%</span>
+            </label>
+            <input id="settings-sfx-vol" class="pixel-slider" type="range" min="0" max="100" step="1" value="80" />
+          </div>
+
+          <div class="settings-block">
+            <div class="settings-label-row">
+              <span class="settings-label">Выбор трека</span>
+              <span class="settings-track-nav">
+                <button type="button" id="settings-track-prev" class="pixel-btn pixel-btn--xs pixel-btn--muted" title="Предыдущий трек">◀</button>
+                <button type="button" id="settings-track-next" class="pixel-btn pixel-btn--xs pixel-btn--muted" title="Следующий трек">▶</button>
+              </span>
+            </div>
+            <div id="settings-track-title" class="settings-current-track">—</div>
+            <div id="settings-track-list" class="track-list"></div>
+          </div>
+
+          <div class="settings-block settings-block--footer">
+            <span class="settings-hint">Настройки, прогресс, прокачка и скиллы сохраняются автоматически.</span>
+            <button type="button" id="settings-reset-save" class="pixel-btn pixel-btn--xs pixel-btn--danger">Сбросить сохранение</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -120,5 +166,5 @@
   <script src="js/scenes/battle.js"></script>
   <script src="js/renderer.js"></script>
   <script src="js/main.js"></script>
-</body>
+  </body>
 </html>
